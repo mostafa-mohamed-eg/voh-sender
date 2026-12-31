@@ -697,6 +697,17 @@ def imap_has_reply(mailbox, password, domain, since_days=45):
 # --------------------------------------------------------------------------- main cycle
 
 
+def _sheet_date(v):
+    """Sheet dates come back either as 2026-12-31 text or as a serial number."""
+    s = str(v).strip()
+    if re.match(r"^\d{4}-\d{2}-\d{2}", s):
+        return s[:10]
+    try:
+        return (dt.date(1899, 12, 30) + dt.timedelta(days=int(float(s)))).isoformat()
+    except Exception:
+        return ""
+
+
 def sends_today_by_mailbox(src, now):
     """How many messages each mailbox already sent today (Cairo date), from Send History."""
     today = now.astimezone(ZoneInfo(USER_TZ)).date().isoformat()
@@ -708,7 +719,7 @@ def sends_today_by_mailbox(src, now):
         rows = src._get(f"{TAB_HISTORY}!A{start}:J{last}")
         for r in rows:
             cell = lambda i: (str(r[i]).strip() if i < len(r) and r[i] is not None else "")
-            if cell(0) != today:
+            if _sheet_date(cell(0)) != today:
                 continue
             mb = cell(6).split("@")[0].lower()
             if mb:
@@ -1014,7 +1025,10 @@ def run(args):
             if args.window_start:
                 start = args.window_start + w * SCAN_ROWS
             else:
-                start = ((run_index * SCAN_ROWS) + w * SCAN_ROWS) % max(total - SCAN_ROWS, 1) + 2
+                # windows spread evenly over the sheet and rotate every run, so a thin
+                # region can never leave the cycle with nothing to send
+                stride = max(SCAN_ROWS, (total - SCAN_ROWS) // max(MAX_WINDOWS, 1))
+                start = ((run_index * SCAN_ROWS) + w * stride) % max(total - SCAN_ROWS, 1) + 2
             windows.append(start)
             rows = src.prospects_window(start, SCAN_ROWS)
             if not rows:
