@@ -56,6 +56,8 @@ TAB_BLOCKED = "Blocked Domains"
 TAB_FOLLOWUPS = "FollowUps"
 TAB_HISTORY = "Send History"
 TAB_COVERAGE = "Coverage"
+TAB_REPLIES = "Replies"
+TAB_BOUNCES = "Bounces"
 
 MAILBOXES_NEW = [m for m in os.getenv("ROTATION", "sales,export").split(",") if m.strip()]
 MAIL_DOMAIN = "virginoneherbs.com"
@@ -73,6 +75,10 @@ SCAN_ROWS = int(os.getenv("SCAN_ROWS", "3000"))
 MAX_WINDOWS = int(os.getenv("MAX_WINDOWS", "3"))
 FU_DAYS = int(os.getenv("FU_DAYS", "7"))
 FU_PER_RUN = int(os.getenv("FU_PER_RUN", "1"))
+FU_MAX = int(os.getenv("FU_MAX", "2"))
+FU_PER_DAY = int(os.getenv("FU_PER_DAY", "96"))
+FU_SLOT_EVERY = int(os.getenv("FU_SLOT_EVERY", "3"))
+FU_FROM_HISTORY = os.getenv("FU_FROM_HISTORY", "1") == "1"
 USER_TZ = os.getenv("USER_TZ", "Africa/Cairo")
 RUN_MINUTES = int(os.getenv("RUN_MINUTES", "5"))
 
@@ -215,6 +221,15 @@ class Snapshot:
         vals = self._json("followups.json").get("values", [])
         return [(i + 1, r) for i, r in enumerate(vals)]
 
+    def history(self):
+        return self._json("history.json").get("values", [])
+
+    def replies(self):
+        return replies_from_rows(self._json("replies.json").get("values", []))
+
+    def bounces(self):
+        return bounces_from_rows(self._json("bounces.json").get("values", []))
+
     def total_rows(self):
         hi = 0
         for f in self.folder.glob("p*.jsonl"):
@@ -317,6 +332,16 @@ class Sheets:
     def followups(self):
         vals = self._get(f"{TAB_FOLLOWUPS}!A1:H6000")
         return [(i + 1, r) for i, r in enumerate(vals)]
+
+    def history(self):
+        vals = self._get(f"{TAB_HISTORY}!A1:J6000")
+        return vals
+
+    def replies(self):
+        return replies_from_rows(self._get(f"{TAB_REPLIES}!A1:F2000"))
+
+    def bounces(self):
+        return bounces_from_rows(self._get(f"{TAB_BOUNCES}!A1:I2000"))
 
     def total_rows(self):
         vals = self._get(f"{TAB_COVERAGE}!A1:C300")
@@ -508,7 +533,7 @@ class Selector:
 # --------------------------------------------------------------------------- sending
 
 def smtp_send(mailbox, password, to_addr, subject, body, plain_sig, html_sig, company,
-              from_name="Mostafa Mohamed", dry=False):
+              from_name="Mostafa Mohamed", dry=False, in_reply_to=None, references=None):
     from_addr = f"{mailbox}@{MAIL_DOMAIN}"
     msg = EmailMessage()
     msg["From"] = email.utils.formataddr((from_name, from_addr))
@@ -518,6 +543,10 @@ def smtp_send(mailbox, password, to_addr, subject, body, plain_sig, html_sig, co
     msg["Message-ID"] = email.utils.make_msgid(domain=MAIL_DOMAIN)
     msg["Reply-To"] = from_addr
     msg["List-Unsubscribe"] = f"<mailto:{from_addr}?subject=unsubscribe>"
+    if in_reply_to:
+        # keep the follow-up inside the original conversation
+        msg["In-Reply-To"] = f"<{in_reply_to}>"
+        msg["References"] = (f"<{references}> " if references and references != in_reply_to else "") + f"<{in_reply_to}>"
     msg.set_content(body + "\n\n" + plain_sig)
     html = body_to_html(body) + "\n" + html_sig
     msg.add_alternative(html, subtype="html")
@@ -642,6 +671,105 @@ def imap_has_reply(mailbox, password, domain, since_days=45):
 
 # --------------------------------------------------------------------------- main cycle
 
+
+def replies_from_rows(rows):
+    """(domains that replied, addresses that replied) from the Replies tab."""
+    doms, addrs = set(), set()
+    for r in rows[1:]:
+        if not r:
+            continue
+        email = (str(r[2]).strip().lower() if len(r) > 2 and r[2] else "")
+        if email:
+            addrs.add(email)
+            doms.add(norm_domain(email.split("@")[-1]))
+    return doms, addrs
+
+
+def bounces_from_rows(rows):
+    """(domains that bounced, addresses that bounced) from the Bounces tab."""
+    doms, addrs = set(), set()
+    for r in rows[1:]:
+        if not r:
+            continue
+        email = (str(r[3]).strip().lower() if len(r) > 3 and r[3] else "")
+        dom = (str(r[4]).strip().lower() if len(r) > 4 and r[4] else "")
+        if email:
+            addrs.add(email)
+        if dom:
+            doms.add(norm_domain(dom))
+        elif email and "@" in email:
+            doms.add(norm_domain(email.split("@")[-1]))
+    return doms, addrs
+
+
+def history_candidates(src, sel, now):
+    """Companies already emailed, never replied, not bounced, still due a follow-up.
+
+    Built by reading Send History + Replies + Bounces; nothing is written back.
+    A follow-up is due FU_DAYS after the previous message and at most FU_MAX of them.
+    """
+    rows = src.history()
+    today = now.astimezone(ZoneInfo(USER_TZ)).date()
+    per_dom = {}
+    sent_today = 0
+    for r in rows[1:]:
+        cell = lambda i: (str(r[i]).strip() if i < len(r) and r[i] is not None else "")
+        email = cell(3).lower()
+        if not email or "@" not in email:
+            continue
+        dom = norm_domain(cell(4)) or norm_domain(email.split("@")[-1])
+        typ = cell(7)
+        if "follow" in typ.lower() and cell(0) == today.isoformat():
+            sent_today += 1
+        e = per_dom.setdefault(dom, {"first": None, "fus": [], "emails": set()})
+        e["emails"].add(email)
+        rec = {"date": cell(0), "time": cell(1), "company": cell(2), "email": email,
+               "country": cell(5), "code": cell(9)}
+        if "follow" in typ.lower():
+            e["fus"].append(rec)
+        elif e["first"] is None or (rec["date"] and rec["date"] < e["first"]["date"]):
+            e["first"] = rec
+    if sent_today >= FU_PER_DAY:
+        return [], sent_today
+    reply_doms, reply_addrs = src.replies()
+    bounce_doms, bounce_addrs = src.bounces()
+    dnr, dnc = src.ops()
+    blocked = src.blocked()
+    out = []
+    for dom, e in per_dom.items():
+        if not e["first"] or not dom:
+            continue
+        if dom in reply_doms or (e["emails"] & reply_addrs):
+            continue
+        if dom in bounce_doms or (e["emails"] & bounce_addrs):
+            continue
+        if dom in dnr or dom in dnc or dom in blocked:
+            continue
+        if len(e["fus"]) >= FU_MAX:
+            continue
+        last = e["first"]["date"] if not e["fus"] else max(f["date"] for f in e["fus"])
+        try:
+            due_on = dt.date.fromisoformat(last[:10]) + dt.timedelta(days=FU_DAYS)
+        except ValueError:
+            continue
+        if due_on > today:
+            continue
+        if not sel.in_window(e["first"]["country"], now):
+            continue
+        out.append({"kind": "followup", "row": None, "which": len(e["fus"]) + 1,
+                    "company": e["first"]["company"], "email": e["first"]["email"],
+                    "domain": dom, "country": e["first"]["country"],
+                    "code": e["first"]["code"], "source": "history",
+                    "thread": thread_of(e["fus"][-1]["code"]) if e["fus"] else thread_of(e["first"]["code"])})
+    return out, sent_today
+
+
+def thread_of(note):
+    """Message-ID we recorded in the Send History note, when there is one."""
+    m = re.search(r"mid:<([^>]+)>", note or "")
+    return m.group(1) if m else None
+
+
 def run(args):
     country_meta = json.loads((DATA / "country_meta.json").read_text())
     lib = Library()
@@ -735,6 +863,13 @@ def run(args):
     sends = []
     for f in due[:fu_want]:
         sends.append({"kind": "followup", **f, "country": None})
+    hist_due = []
+    if FU_FROM_HISTORY and len(sends) < fu_want and run_index % FU_SLOT_EVERY == 0:
+        hist_due, sent_today = history_candidates(src, sel, now)
+        report["followups_today"] = sent_today
+        report["history_followups_due"] = len(hist_due)
+        for h in hist_due[:fu_want - len(sends)]:
+            sends.append(h)
     for row_no, r in candidates:
         if len([x for x in sends if x["kind"] == "first"]) >= want:
             break
@@ -756,8 +891,11 @@ def run(args):
             mail = lib.build_first(lang, s["company"], seed, addr)
         else:
             mail = lib.build_reminder(lang, s["company"], seed, addr, which=s["which"])
+            if s.get("source") == "history":
+                original = lib.build_first(lang, s["company"], seed, addr)["subject"]
+                mail["subject"] = f"Re: {original}"
 
-        if s["kind"] == "followup":
+        if s["kind"] == "followup" and s.get("source") != "history":
             reply = imap_has_reply(mb, password_for(mb), s["domain"])
             if reply is not False:  # None = could not check -> do not send
                 if reply and args.live:
@@ -773,7 +911,7 @@ def run(args):
                     raise SystemExit(f"password for {mb}@{MAIL_DOMAIN} is not set")
                 mid, raw, smtp_resp = smtp_send(mb, pw, to_addr, mail["subject"], mail["body"],
                                                 mail["plain_sig"], mail["html_sig"],
-                                                s.get("company", ""))
+                                                s.get("company", ""), in_reply_to=s.get("thread"))
             else:
                 mid, raw, smtp_resp = smtp_send(mb, "", to_addr, mail["subject"], mail["body"],
                                                 mail["plain_sig"], mail["html_sig"],
@@ -794,14 +932,14 @@ def run(args):
         outputs.append(out)
 
         if args.live and not args.test_to:
-            record(src, s, mail, mb, now, note=send_note(smtp_resp, out.get("sent_copy")))
+            record(src, s, mail, mb, now, note=send_note(smtp_resp, out.get("sent_copy"), mid))
 
     report["sent"] = outputs
     print(json.dumps(report, ensure_ascii=False, indent=1))
     return 0
 
 
-def send_note(smtp_resp, sent_copy):
+def send_note(smtp_resp, sent_copy, mid=""):
     """Short, readable proof for the Send History row: the server's queue id and where the copy went."""
     q = re.search(r"queued as ([A-Za-z0-9._-]+)", smtp_resp or "", re.I)
     if q:
@@ -815,6 +953,8 @@ def send_note(smtp_resp, sent_copy):
                          ("" if sent_copy.get("verified") is not False else " (unverified)"))
         else:
             parts.append("copy:FAILED " + str(sent_copy.get("error", ""))[:60])
+    if mid:
+        parts.append(f"mid:{mid}")
     return " · ".join(parts)
 
 
@@ -828,6 +968,8 @@ def record(src, s, mail, mailbox, now, note=""):
         src.batch_update([(rng, [["Sent", stamp_full]])])
         fu1 = (d.date() + dt.timedelta(days=FU_DAYS)).isoformat()
         src.append(TAB_FOLLOWUPS, [[s["company"], s["email"], norm_domain(s["site"]), day, fu1, "", "", "auto"]])
+    elif s.get("source") == "history":
+        pass  # Send History is the record for these; nothing to update in FollowUps
     else:
         r = s["row"]
         if s["which"] == 1:
