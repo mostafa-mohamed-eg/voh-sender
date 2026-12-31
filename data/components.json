@@ -256,14 +256,14 @@
   "code": "EN-G1",
   "lang": "EN",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nSales Manager, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "English",
   "code": "EN-G2",
   "lang": "EN",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nSales Manager | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632 | virginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "English",
@@ -417,14 +417,14 @@
   "code": "EN-RG1",
   "lang": "EN",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nSales Manager, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "English",
   "code": "EN-RG2",
   "lang": "EN",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nSales Manager | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632 | virginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "Deutsch",
@@ -683,14 +683,14 @@
   "code": "DE-G1",
   "lang": "DE",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nSales Manager, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "Deutsch",
   "code": "DE-G2",
   "lang": "DE",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nSales Manager | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632 | virginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "Deutsch",
@@ -844,14 +844,14 @@
   "code": "DE-RG1",
   "lang": "DE",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nSales Manager, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "Deutsch",
   "code": "DE-RG2",
   "lang": "DE",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nSales Manager | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632 | virginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "Français",
@@ -1110,14 +1110,14 @@
   "code": "FR-G1",
   "lang": "FR",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nResponsable commercial, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "Français",
   "code": "FR-G2",
   "lang": "FR",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nResponsable commercial | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632 | virginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "Français",
@@ -1271,14 +1271,14 @@
   "code": "FR-RG1",
   "lang": "FR",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nResponsable commercial, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "Français",
   "code": "FR-RG2",
   "lang": "FR",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nResponsable commercial | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632 | virginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "Español",
@@ -1537,14 +1537,14 @@
   "code": "ES-G1",
   "lang": "ES",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nResponsable de ventas, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "Español",
   "code": "ES-G2",
   "lang": "ES",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nResponsable de ventas | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632 | virginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "Español",
@@ -1698,14 +1698,14 @@
   "code": "ES-RG1",
   "lang": "ES",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nResponsable de ventas, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "Español",
   "code": "ES-RG2",
   "lang": "ES",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nResponsable de ventas | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632 | virginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "Italiano",
@@ -1964,14 +1964,14 @@
   "code": "IT-G1",
   "lang": "IT",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nResponsabile vendite, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "Italiano",
   "code": "IT-G2",
   "lang": "IT",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nResponsabile vendite | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632 | virginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "Italiano",
@@ -2125,14 +2125,14 @@
   "code": "IT-RG1",
   "lang": "IT",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nResponsabile vendite, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "Italiano",
   "code": "IT-RG2",
   "lang": "IT",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nResponsabile vendite | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632 | virginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "Português",
@@ -2391,14 +2391,14 @@
   "code": "PT-G1",
   "lang": "PT",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nGerente de Vendas, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "Português",
   "code": "PT-G2",
   "lang": "PT",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nGerente de Vendas | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632 | virginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "Português",
@@ -2552,14 +2552,14 @@
   "code": "PT-RG1",
   "lang": "PT",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nGerente de Vendas, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "Português",
   "code": "PT-RG2",
   "lang": "PT",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nGerente de Vendas | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632 | virginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "Nederlands",
@@ -2818,14 +2818,14 @@
   "code": "NL-G1",
   "lang": "NL",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nVerkoopmanager, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "Nederlands",
   "code": "NL-G2",
   "lang": "NL",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nVerkoopmanager | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "Nederlands",
@@ -2979,14 +2979,14 @@
   "code": "NL-RG1",
   "lang": "NL",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nVerkoopmanager, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "Nederlands",
   "code": "NL-RG2",
   "lang": "NL",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nVerkoopmanager | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "Polski",
@@ -3245,14 +3245,14 @@
   "code": "PL-G1",
   "lang": "PL",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nKierownik sprzedaży, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "Polski",
   "code": "PL-G2",
   "lang": "PL",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nKierownik sprzedaży | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "Polski",
@@ -3406,14 +3406,14 @@
   "code": "PL-RG1",
   "lang": "PL",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nKierownik sprzedaży, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "Polski",
   "code": "PL-RG2",
   "lang": "PL",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nKierownik sprzedaży | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "Türkçe",
@@ -3672,14 +3672,14 @@
   "code": "TR-G1",
   "lang": "TR",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nSatış Müdürü, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "Türkçe",
   "code": "TR-G2",
   "lang": "TR",
   "type": "First - Signature",
-  "text": "------------------------\nMostafa Mohamed\nSatış Müdürü | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "Türkçe",
@@ -3833,14 +3833,14 @@
   "code": "TR-RG1",
   "lang": "TR",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nSatış Müdürü, Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role}, Virgin One Herbs\n{Email} | {Phone}\nvirginoneherbs.com"
  },
  {
   "language": "Türkçe",
   "code": "TR-RG2",
   "lang": "TR",
   "type": "Reminder - Signature",
-  "text": "------------------------\nMostafa Mohamed\nSatış Müdürü | Virgin One Herbs\nexport@virginoneherbs.com | +20 115 878 5632\nvirginoneherbs.com"
+  "text": "------------------------\n{Name}\n{Role} | Virgin One Herbs\n{Email} | {Phone} | virginoneherbs.com"
  },
  {
   "language": "English",
@@ -3910,62 +3910,62 @@
   "code": "EN-HS1",
   "lang": "EN",
   "type": "HTML Signature",
-  "text": "<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;margin:26px 0 0 0;border-top:1px solid #e4e6e1;width:100%;max-width:540px;\">\n  <tr><td style=\"padding:18px 0 0 0;\">\n    <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;\">\n      <tr>\n        <td style=\"padding:0 16px 0 0;vertical-align:top;\">\n          <img src=\"https://virginoneherbs.com/images/logo1.png\" alt=\"Virgin One Herbs\" width=\"62\" height=\"60\" style=\"display:block;border:0;outline:none;text-decoration:none;width:62px;height:60px;\">\n        </td>\n        <td style=\"vertical-align:top;\">\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#1f4d3a;line-height:1.3;\">Mostafa Mohamed</p>\n          <p style=\"margin:3px 0 9px 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#6f756e;letter-spacing:0.6px;text-transform:uppercase;\">Sales Manager &middot; Virgin One Herbs</p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;color:#4a4f49;\">\n            <a href=\"mailto:export@virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;\">export@virginoneherbs.com</a>\n            <span style=\"color:#e4e6e1;\">&nbsp;|&nbsp;</span>\n            <a href=\"tel:+201158785632\" style=\"color:#4a4f49;text-decoration:none;\">+20 115 878 5632</a>\n          </p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;\">\n            <a href=\"https://virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;font-weight:bold;\">virginoneherbs.com</a>\n          </p>\n        </td>\n      </tr>\n    </table>\n    <p style=\"margin:16px 0 0 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#8b908a;\">Virgin One Herbs &middot; Minshat Abu Milih, Samasta, Beni Suef, Egypt</p>\n  </td></tr>\n</table>"
+  "text": "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.4;color:#3b4540\"><table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse\"><tbody><tr><td style=\"padding:0 12px 0 0;vertical-align:top\"><img src=\"https://i.imgur.com/anaMIFL.gif\" alt=\"Virgin One Herbs logo\" width=\"90\" style=\"display:block;width:90px;height:auto;border:0\"><br></td><td style=\"border-left:1px solid #c8cfcb;padding:0 0 0 14px;vertical-align:top\"><b style=\"font-size:15px;color:#234e3b\">{Name}</b> <br> <b style=\"font-size:12px;letter-spacing:.3px;color:#9a7535\">{Role}</b> <br> WhatsApp&nbsp; {Phone} <br> Email&nbsp; <a href=\"mailto:{Email}\" style=\"color:#3b4540;text-decoration:none\">{Email}</a> <br> Web&nbsp; <a href=\"https://virginoneherbs.com/\" style=\"color:#3b4540;text-decoration:none\">virginoneherbs.com</a> <br> <span style=\"color: rgb(102, 113, 107);\"> <span class=\"size\" style=\"font-size:10px\">Minshat abu milih - somosta - Beni-suef - Egypt</span></span></td></tr></tbody></table></div>"
  },
  {
   "language": "Deutsch",
   "code": "DE-HS1",
   "lang": "DE",
   "type": "HTML Signature",
-  "text": "<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;margin:26px 0 0 0;border-top:1px solid #e4e6e1;width:100%;max-width:540px;\">\n  <tr><td style=\"padding:18px 0 0 0;\">\n    <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;\">\n      <tr>\n        <td style=\"padding:0 16px 0 0;vertical-align:top;\">\n          <img src=\"https://virginoneherbs.com/images/logo1.png\" alt=\"Virgin One Herbs\" width=\"62\" height=\"60\" style=\"display:block;border:0;outline:none;text-decoration:none;width:62px;height:60px;\">\n        </td>\n        <td style=\"vertical-align:top;\">\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#1f4d3a;line-height:1.3;\">Mostafa Mohamed</p>\n          <p style=\"margin:3px 0 9px 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#6f756e;letter-spacing:0.6px;text-transform:uppercase;\">Sales Manager &middot; Virgin One Herbs</p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;color:#4a4f49;\">\n            <a href=\"mailto:export@virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;\">export@virginoneherbs.com</a>\n            <span style=\"color:#e4e6e1;\">&nbsp;|&nbsp;</span>\n            <a href=\"tel:+201158785632\" style=\"color:#4a4f49;text-decoration:none;\">+20 115 878 5632</a>\n          </p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;\">\n            <a href=\"https://virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;font-weight:bold;\">virginoneherbs.com</a>\n          </p>\n        </td>\n      </tr>\n    </table>\n    <p style=\"margin:16px 0 0 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#8b908a;\">Virgin One Herbs &middot; Minschat Abu Milih, Samasta, Beni Suef, Ägypten</p>\n  </td></tr>\n</table>"
+  "text": "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.4;color:#3b4540\"><table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse\"><tbody><tr><td style=\"padding:0 12px 0 0;vertical-align:top\"><img src=\"https://i.imgur.com/anaMIFL.gif\" alt=\"Virgin One Herbs logo\" width=\"90\" style=\"display:block;width:90px;height:auto;border:0\"><br></td><td style=\"border-left:1px solid #c8cfcb;padding:0 0 0 14px;vertical-align:top\"><b style=\"font-size:15px;color:#234e3b\">{Name}</b> <br> <b style=\"font-size:12px;letter-spacing:.3px;color:#9a7535\">{Role}</b> <br> WhatsApp&nbsp; {Phone} <br> Email&nbsp; <a href=\"mailto:{Email}\" style=\"color:#3b4540;text-decoration:none\">{Email}</a> <br> Web&nbsp; <a href=\"https://virginoneherbs.com/\" style=\"color:#3b4540;text-decoration:none\">virginoneherbs.com</a> <br> <span style=\"color: rgb(102, 113, 107);\"> <span class=\"size\" style=\"font-size:10px\">Minshat abu milih - somosta - Beni-suef - Egypt</span></span></td></tr></tbody></table></div>"
  },
  {
   "language": "Français",
   "code": "FR-HS1",
   "lang": "FR",
   "type": "HTML Signature",
-  "text": "<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;margin:26px 0 0 0;border-top:1px solid #e4e6e1;width:100%;max-width:540px;\">\n  <tr><td style=\"padding:18px 0 0 0;\">\n    <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;\">\n      <tr>\n        <td style=\"padding:0 16px 0 0;vertical-align:top;\">\n          <img src=\"https://virginoneherbs.com/images/logo1.png\" alt=\"Virgin One Herbs\" width=\"62\" height=\"60\" style=\"display:block;border:0;outline:none;text-decoration:none;width:62px;height:60px;\">\n        </td>\n        <td style=\"vertical-align:top;\">\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#1f4d3a;line-height:1.3;\">Mostafa Mohamed</p>\n          <p style=\"margin:3px 0 9px 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#6f756e;letter-spacing:0.6px;text-transform:uppercase;\">Responsable commercial &middot; Virgin One Herbs</p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;color:#4a4f49;\">\n            <a href=\"mailto:export@virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;\">export@virginoneherbs.com</a>\n            <span style=\"color:#e4e6e1;\">&nbsp;|&nbsp;</span>\n            <a href=\"tel:+201158785632\" style=\"color:#4a4f49;text-decoration:none;\">+20 115 878 5632</a>\n          </p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;\">\n            <a href=\"https://virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;font-weight:bold;\">virginoneherbs.com</a>\n          </p>\n        </td>\n      </tr>\n    </table>\n    <p style=\"margin:16px 0 0 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#8b908a;\">Virgin One Herbs &middot; Minshat Abu Milih, Samasta, Beni Suef, Égypte</p>\n  </td></tr>\n</table>"
+  "text": "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.4;color:#3b4540\"><table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse\"><tbody><tr><td style=\"padding:0 12px 0 0;vertical-align:top\"><img src=\"https://i.imgur.com/anaMIFL.gif\" alt=\"Virgin One Herbs logo\" width=\"90\" style=\"display:block;width:90px;height:auto;border:0\"><br></td><td style=\"border-left:1px solid #c8cfcb;padding:0 0 0 14px;vertical-align:top\"><b style=\"font-size:15px;color:#234e3b\">{Name}</b> <br> <b style=\"font-size:12px;letter-spacing:.3px;color:#9a7535\">{Role}</b> <br> WhatsApp&nbsp; {Phone} <br> Email&nbsp; <a href=\"mailto:{Email}\" style=\"color:#3b4540;text-decoration:none\">{Email}</a> <br> Web&nbsp; <a href=\"https://virginoneherbs.com/\" style=\"color:#3b4540;text-decoration:none\">virginoneherbs.com</a> <br> <span style=\"color: rgb(102, 113, 107);\"> <span class=\"size\" style=\"font-size:10px\">Minshat abu milih - somosta - Beni-suef - Egypt</span></span></td></tr></tbody></table></div>"
  },
  {
   "language": "Español",
   "code": "ES-HS1",
   "lang": "ES",
   "type": "HTML Signature",
-  "text": "<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;margin:26px 0 0 0;border-top:1px solid #e4e6e1;width:100%;max-width:540px;\">\n  <tr><td style=\"padding:18px 0 0 0;\">\n    <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;\">\n      <tr>\n        <td style=\"padding:0 16px 0 0;vertical-align:top;\">\n          <img src=\"https://virginoneherbs.com/images/logo1.png\" alt=\"Virgin One Herbs\" width=\"62\" height=\"60\" style=\"display:block;border:0;outline:none;text-decoration:none;width:62px;height:60px;\">\n        </td>\n        <td style=\"vertical-align:top;\">\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#1f4d3a;line-height:1.3;\">Mostafa Mohamed</p>\n          <p style=\"margin:3px 0 9px 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#6f756e;letter-spacing:0.6px;text-transform:uppercase;\">Responsable de ventas &middot; Virgin One Herbs</p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;color:#4a4f49;\">\n            <a href=\"mailto:export@virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;\">export@virginoneherbs.com</a>\n            <span style=\"color:#e4e6e1;\">&nbsp;|&nbsp;</span>\n            <a href=\"tel:+201158785632\" style=\"color:#4a4f49;text-decoration:none;\">+20 115 878 5632</a>\n          </p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;\">\n            <a href=\"https://virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;font-weight:bold;\">virginoneherbs.com</a>\n          </p>\n        </td>\n      </tr>\n    </table>\n    <p style=\"margin:16px 0 0 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#8b908a;\">Virgin One Herbs &middot; Minshat Abu Milih, Samasta, Beni Suef, Egipto</p>\n  </td></tr>\n</table>"
+  "text": "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.4;color:#3b4540\"><table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse\"><tbody><tr><td style=\"padding:0 12px 0 0;vertical-align:top\"><img src=\"https://i.imgur.com/anaMIFL.gif\" alt=\"Virgin One Herbs logo\" width=\"90\" style=\"display:block;width:90px;height:auto;border:0\"><br></td><td style=\"border-left:1px solid #c8cfcb;padding:0 0 0 14px;vertical-align:top\"><b style=\"font-size:15px;color:#234e3b\">{Name}</b> <br> <b style=\"font-size:12px;letter-spacing:.3px;color:#9a7535\">{Role}</b> <br> WhatsApp&nbsp; {Phone} <br> Email&nbsp; <a href=\"mailto:{Email}\" style=\"color:#3b4540;text-decoration:none\">{Email}</a> <br> Web&nbsp; <a href=\"https://virginoneherbs.com/\" style=\"color:#3b4540;text-decoration:none\">virginoneherbs.com</a> <br> <span style=\"color: rgb(102, 113, 107);\"> <span class=\"size\" style=\"font-size:10px\">Minshat abu milih - somosta - Beni-suef - Egypt</span></span></td></tr></tbody></table></div>"
  },
  {
   "language": "Italiano",
   "code": "IT-HS1",
   "lang": "IT",
   "type": "HTML Signature",
-  "text": "<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;margin:26px 0 0 0;border-top:1px solid #e4e6e1;width:100%;max-width:540px;\">\n  <tr><td style=\"padding:18px 0 0 0;\">\n    <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;\">\n      <tr>\n        <td style=\"padding:0 16px 0 0;vertical-align:top;\">\n          <img src=\"https://virginoneherbs.com/images/logo1.png\" alt=\"Virgin One Herbs\" width=\"62\" height=\"60\" style=\"display:block;border:0;outline:none;text-decoration:none;width:62px;height:60px;\">\n        </td>\n        <td style=\"vertical-align:top;\">\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#1f4d3a;line-height:1.3;\">Mostafa Mohamed</p>\n          <p style=\"margin:3px 0 9px 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#6f756e;letter-spacing:0.6px;text-transform:uppercase;\">Responsabile vendite &middot; Virgin One Herbs</p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;color:#4a4f49;\">\n            <a href=\"mailto:export@virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;\">export@virginoneherbs.com</a>\n            <span style=\"color:#e4e6e1;\">&nbsp;|&nbsp;</span>\n            <a href=\"tel:+201158785632\" style=\"color:#4a4f49;text-decoration:none;\">+20 115 878 5632</a>\n          </p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;\">\n            <a href=\"https://virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;font-weight:bold;\">virginoneherbs.com</a>\n          </p>\n        </td>\n      </tr>\n    </table>\n    <p style=\"margin:16px 0 0 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#8b908a;\">Virgin One Herbs &middot; Minshat Abu Milih, Samasta, Beni Suef, Egitto</p>\n  </td></tr>\n</table>"
+  "text": "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.4;color:#3b4540\"><table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse\"><tbody><tr><td style=\"padding:0 12px 0 0;vertical-align:top\"><img src=\"https://i.imgur.com/anaMIFL.gif\" alt=\"Virgin One Herbs logo\" width=\"90\" style=\"display:block;width:90px;height:auto;border:0\"><br></td><td style=\"border-left:1px solid #c8cfcb;padding:0 0 0 14px;vertical-align:top\"><b style=\"font-size:15px;color:#234e3b\">{Name}</b> <br> <b style=\"font-size:12px;letter-spacing:.3px;color:#9a7535\">{Role}</b> <br> WhatsApp&nbsp; {Phone} <br> Email&nbsp; <a href=\"mailto:{Email}\" style=\"color:#3b4540;text-decoration:none\">{Email}</a> <br> Web&nbsp; <a href=\"https://virginoneherbs.com/\" style=\"color:#3b4540;text-decoration:none\">virginoneherbs.com</a> <br> <span style=\"color: rgb(102, 113, 107);\"> <span class=\"size\" style=\"font-size:10px\">Minshat abu milih - somosta - Beni-suef - Egypt</span></span></td></tr></tbody></table></div>"
  },
  {
   "language": "Português",
   "code": "PT-HS1",
   "lang": "PT",
   "type": "HTML Signature",
-  "text": "<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;margin:26px 0 0 0;border-top:1px solid #e4e6e1;width:100%;max-width:540px;\">\n  <tr><td style=\"padding:18px 0 0 0;\">\n    <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;\">\n      <tr>\n        <td style=\"padding:0 16px 0 0;vertical-align:top;\">\n          <img src=\"https://virginoneherbs.com/images/logo1.png\" alt=\"Virgin One Herbs\" width=\"62\" height=\"60\" style=\"display:block;border:0;outline:none;text-decoration:none;width:62px;height:60px;\">\n        </td>\n        <td style=\"vertical-align:top;\">\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#1f4d3a;line-height:1.3;\">Mostafa Mohamed</p>\n          <p style=\"margin:3px 0 9px 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#6f756e;letter-spacing:0.6px;text-transform:uppercase;\">Gerente de Vendas &middot; Virgin One Herbs</p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;color:#4a4f49;\">\n            <a href=\"mailto:export@virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;\">export@virginoneherbs.com</a>\n            <span style=\"color:#e4e6e1;\">&nbsp;|&nbsp;</span>\n            <a href=\"tel:+201158785632\" style=\"color:#4a4f49;text-decoration:none;\">+20 115 878 5632</a>\n          </p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;\">\n            <a href=\"https://virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;font-weight:bold;\">virginoneherbs.com</a>\n          </p>\n        </td>\n      </tr>\n    </table>\n    <p style=\"margin:16px 0 0 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#8b908a;\">Virgin One Herbs &middot; Minshat Abu Milih, Samasta, Beni Suef, Egito</p>\n  </td></tr>\n</table>"
+  "text": "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.4;color:#3b4540\"><table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse\"><tbody><tr><td style=\"padding:0 12px 0 0;vertical-align:top\"><img src=\"https://i.imgur.com/anaMIFL.gif\" alt=\"Virgin One Herbs logo\" width=\"90\" style=\"display:block;width:90px;height:auto;border:0\"><br></td><td style=\"border-left:1px solid #c8cfcb;padding:0 0 0 14px;vertical-align:top\"><b style=\"font-size:15px;color:#234e3b\">{Name}</b> <br> <b style=\"font-size:12px;letter-spacing:.3px;color:#9a7535\">{Role}</b> <br> WhatsApp&nbsp; {Phone} <br> Email&nbsp; <a href=\"mailto:{Email}\" style=\"color:#3b4540;text-decoration:none\">{Email}</a> <br> Web&nbsp; <a href=\"https://virginoneherbs.com/\" style=\"color:#3b4540;text-decoration:none\">virginoneherbs.com</a> <br> <span style=\"color: rgb(102, 113, 107);\"> <span class=\"size\" style=\"font-size:10px\">Minshat abu milih - somosta - Beni-suef - Egypt</span></span></td></tr></tbody></table></div>"
  },
  {
   "language": "Nederlands",
   "code": "NL-HS1",
   "lang": "NL",
   "type": "HTML Signature",
-  "text": "<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;margin:26px 0 0 0;border-top:1px solid #e4e6e1;width:100%;max-width:540px;\">\n  <tr><td style=\"padding:18px 0 0 0;\">\n    <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;\">\n      <tr>\n        <td style=\"padding:0 16px 0 0;vertical-align:top;\">\n          <img src=\"https://virginoneherbs.com/images/logo1.png\" alt=\"Virgin One Herbs\" width=\"62\" height=\"60\" style=\"display:block;border:0;outline:none;text-decoration:none;width:62px;height:60px;\">\n        </td>\n        <td style=\"vertical-align:top;\">\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#1f4d3a;line-height:1.3;\">Mostafa Mohamed</p>\n          <p style=\"margin:3px 0 9px 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#6f756e;letter-spacing:0.6px;text-transform:uppercase;\">Verkoopmanager &middot; Virgin One Herbs</p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;color:#4a4f49;\">\n            <a href=\"mailto:export@virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;\">export@virginoneherbs.com</a>\n            <span style=\"color:#e4e6e1;\">&nbsp;|&nbsp;</span>\n            <a href=\"tel:+201158785632\" style=\"color:#4a4f49;text-decoration:none;\">+20 115 878 5632</a>\n          </p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;\">\n            <a href=\"https://virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;font-weight:bold;\">virginoneherbs.com</a>\n          </p>\n        </td>\n      </tr>\n    </table>\n    <p style=\"margin:16px 0 0 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#8b908a;\">Virgin One Herbs &middot; Minshat Abu Milih, Samasta, Beni Suef, Egypte</p>\n  </td></tr>\n</table>"
+  "text": "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.4;color:#3b4540\"><table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse\"><tbody><tr><td style=\"padding:0 12px 0 0;vertical-align:top\"><img src=\"https://i.imgur.com/anaMIFL.gif\" alt=\"Virgin One Herbs logo\" width=\"90\" style=\"display:block;width:90px;height:auto;border:0\"><br></td><td style=\"border-left:1px solid #c8cfcb;padding:0 0 0 14px;vertical-align:top\"><b style=\"font-size:15px;color:#234e3b\">{Name}</b> <br> <b style=\"font-size:12px;letter-spacing:.3px;color:#9a7535\">{Role}</b> <br> WhatsApp&nbsp; {Phone} <br> Email&nbsp; <a href=\"mailto:{Email}\" style=\"color:#3b4540;text-decoration:none\">{Email}</a> <br> Web&nbsp; <a href=\"https://virginoneherbs.com/\" style=\"color:#3b4540;text-decoration:none\">virginoneherbs.com</a> <br> <span style=\"color: rgb(102, 113, 107);\"> <span class=\"size\" style=\"font-size:10px\">Minshat abu milih - somosta - Beni-suef - Egypt</span></span></td></tr></tbody></table></div>"
  },
  {
   "language": "Polski",
   "code": "PL-HS1",
   "lang": "PL",
   "type": "HTML Signature",
-  "text": "<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;margin:26px 0 0 0;border-top:1px solid #e4e6e1;width:100%;max-width:540px;\">\n  <tr><td style=\"padding:18px 0 0 0;\">\n    <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;\">\n      <tr>\n        <td style=\"padding:0 16px 0 0;vertical-align:top;\">\n          <img src=\"https://virginoneherbs.com/images/logo1.png\" alt=\"Virgin One Herbs\" width=\"62\" height=\"60\" style=\"display:block;border:0;outline:none;text-decoration:none;width:62px;height:60px;\">\n        </td>\n        <td style=\"vertical-align:top;\">\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#1f4d3a;line-height:1.3;\">Mostafa Mohamed</p>\n          <p style=\"margin:3px 0 9px 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#6f756e;letter-spacing:0.6px;text-transform:uppercase;\">Kierownik sprzedaży &middot; Virgin One Herbs</p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;color:#4a4f49;\">\n            <a href=\"mailto:export@virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;\">export@virginoneherbs.com</a>\n            <span style=\"color:#e4e6e1;\">&nbsp;|&nbsp;</span>\n            <a href=\"tel:+201158785632\" style=\"color:#4a4f49;text-decoration:none;\">+20 115 878 5632</a>\n          </p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;\">\n            <a href=\"https://virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;font-weight:bold;\">virginoneherbs.com</a>\n          </p>\n        </td>\n      </tr>\n    </table>\n    <p style=\"margin:16px 0 0 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#8b908a;\">Virgin One Herbs &middot; Minshat Abu Milih, Samasta, Beni Suef, Egipt</p>\n  </td></tr>\n</table>"
+  "text": "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.4;color:#3b4540\"><table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse\"><tbody><tr><td style=\"padding:0 12px 0 0;vertical-align:top\"><img src=\"https://i.imgur.com/anaMIFL.gif\" alt=\"Virgin One Herbs logo\" width=\"90\" style=\"display:block;width:90px;height:auto;border:0\"><br></td><td style=\"border-left:1px solid #c8cfcb;padding:0 0 0 14px;vertical-align:top\"><b style=\"font-size:15px;color:#234e3b\">{Name}</b> <br> <b style=\"font-size:12px;letter-spacing:.3px;color:#9a7535\">{Role}</b> <br> WhatsApp&nbsp; {Phone} <br> Email&nbsp; <a href=\"mailto:{Email}\" style=\"color:#3b4540;text-decoration:none\">{Email}</a> <br> Web&nbsp; <a href=\"https://virginoneherbs.com/\" style=\"color:#3b4540;text-decoration:none\">virginoneherbs.com</a> <br> <span style=\"color: rgb(102, 113, 107);\"> <span class=\"size\" style=\"font-size:10px\">Minshat abu milih - somosta - Beni-suef - Egypt</span></span></td></tr></tbody></table></div>"
  },
  {
   "language": "Türkçe",
   "code": "TR-HS1",
   "lang": "TR",
   "type": "HTML Signature",
-  "text": "<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;margin:26px 0 0 0;border-top:1px solid #e4e6e1;width:100%;max-width:540px;\">\n  <tr><td style=\"padding:18px 0 0 0;\">\n    <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" role=\"presentation\" style=\"border-collapse:collapse;\">\n      <tr>\n        <td style=\"padding:0 16px 0 0;vertical-align:top;\">\n          <img src=\"https://virginoneherbs.com/images/logo1.png\" alt=\"Virgin One Herbs\" width=\"62\" height=\"60\" style=\"display:block;border:0;outline:none;text-decoration:none;width:62px;height:60px;\">\n        </td>\n        <td style=\"vertical-align:top;\">\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#1f4d3a;line-height:1.3;\">Mostafa Mohamed</p>\n          <p style=\"margin:3px 0 9px 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#6f756e;letter-spacing:0.6px;text-transform:uppercase;\">Satış Müdürü &middot; Virgin One Herbs</p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;color:#4a4f49;\">\n            <a href=\"mailto:export@virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;\">export@virginoneherbs.com</a>\n            <span style=\"color:#e4e6e1;\">&nbsp;|&nbsp;</span>\n            <a href=\"tel:+201158785632\" style=\"color:#4a4f49;text-decoration:none;\">+20 115 878 5632</a>\n          </p>\n          <p style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;\">\n            <a href=\"https://virginoneherbs.com\" style=\"color:#1f4d3a;text-decoration:none;font-weight:bold;\">virginoneherbs.com</a>\n          </p>\n        </td>\n      </tr>\n    </table>\n    <p style=\"margin:16px 0 0 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#8b908a;\">Virgin One Herbs &middot; Minshat Abu Milih, Samasta, Beni Suef, Mısır</p>\n  </td></tr>\n</table>"
+  "text": "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.4;color:#3b4540\"><table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse\"><tbody><tr><td style=\"padding:0 12px 0 0;vertical-align:top\"><img src=\"https://i.imgur.com/anaMIFL.gif\" alt=\"Virgin One Herbs logo\" width=\"90\" style=\"display:block;width:90px;height:auto;border:0\"><br></td><td style=\"border-left:1px solid #c8cfcb;padding:0 0 0 14px;vertical-align:top\"><b style=\"font-size:15px;color:#234e3b\">{Name}</b> <br> <b style=\"font-size:12px;letter-spacing:.3px;color:#9a7535\">{Role}</b> <br> WhatsApp&nbsp; {Phone} <br> Email&nbsp; <a href=\"mailto:{Email}\" style=\"color:#3b4540;text-decoration:none\">{Email}</a> <br> Web&nbsp; <a href=\"https://virginoneherbs.com/\" style=\"color:#3b4540;text-decoration:none\">virginoneherbs.com</a> <br> <span style=\"color: rgb(102, 113, 107);\"> <span class=\"size\" style=\"font-size:10px\">Minshat abu milih - somosta - Beni-suef - Egypt</span></span></td></tr></tbody></table></div>"
  }
 ]

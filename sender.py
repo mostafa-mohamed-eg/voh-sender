@@ -434,10 +434,21 @@ def fill(text: str, company: str) -> str:
     return (text or "").replace("{Company}", company)
 
 
+# the exact signature each mailbox carries in Hostinger webmail
+MAILBOX_IDENTITY = {
+    "sales": {"Name": "Mostafa Mohamed", "Role": "Sales Manager", "Phone": "+20 115 878 5632"},
+    "export": {"Name": "Mohamed Ali", "Role": "Export Manager", "Phone": "+20 103 334 2926"},
+    "info": {"Name": "Mohamed Ali", "Role": "Export Manager", "Phone": "+20 103 334 2926"},
+}
+
+
 def retarget_sig(sig: str, mailbox_addr: str) -> str:
-    """The library signature carries export@; a mail sent from sales@ must sign as sales@."""
+    """Fill the signature with the sending mailbox's own name, title, phone and address."""
     sig = re.sub(r"export@virginoneherbs\.com", mailbox_addr, sig)
-    return sig
+    ident = MAILBOX_IDENTITY.get(mailbox_addr.split("@")[0], MAILBOX_IDENTITY["info"])
+    for k, v in ident.items():
+        sig = sig.replace("{%s}" % k, v)
+    return sig.replace("{Email}", mailbox_addr)
 
 
 def body_to_html(body: str) -> str:
