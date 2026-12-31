@@ -794,14 +794,27 @@ def run(args):
         outputs.append(out)
 
         if args.live and not args.test_to:
-            record(src, s, mail, mb, now)
+            record(src, s, mail, mb, now, note=send_note(smtp_resp, out.get("sent_copy")))
 
     report["sent"] = outputs
     print(json.dumps(report, ensure_ascii=False, indent=1))
     return 0
 
 
-def record(src, s, mail, mailbox, now):
+def send_note(smtp_resp, sent_copy):
+    """Short, readable proof for the Send History row: the server's queue id and where the copy went."""
+    q = re.search(r"queued as ([A-Za-z0-9._-]+)", smtp_resp or "", re.I)
+    parts = [f"queued:{q.group(1)}" if q else "accepted"]
+    if sent_copy:
+        if sent_copy.get("ok"):
+            parts.append(f"copy:{sent_copy.get('folder')}" +
+                         ("" if sent_copy.get("verified") is not False else " (unverified)"))
+        else:
+            parts.append("copy:FAILED " + str(sent_copy.get("error", ""))[:60])
+    return " · ".join(parts)
+
+
+def record(src, s, mail, mailbox, now, note=""):
     """Write the send into the sheet: Prospects F/G, FollowUps, Send History."""
     d = now.astimezone(ZoneInfo(USER_TZ))
     day = d.strftime("%Y-%m-%d")
@@ -821,7 +834,7 @@ def record(src, s, mail, mailbox, now):
     src.append(TAB_HISTORY, [[day, d.strftime("%H:%M"), s.get("company", ""), s["email"],
                               norm_domain(s.get("site") or s.get("domain") or ""), s.get("country", ""),
                               f"{mailbox}@{MAIL_DOMAIN}", "Send" if s["kind"] == "first" else f"Follow-up {s['which']}",
-                              "Sent", f"auto {mail['code']}"]])
+                              "Sent", f"auto {mail['code']}" + (f" · {note}" if note else "")]])
 
 
 def main():
