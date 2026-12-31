@@ -521,24 +521,104 @@ def smtp_send(mailbox, password, to_addr, subject, body, plain_sig, html_sig, co
     msg.set_content(body + "\n\n" + plain_sig)
     html = body_to_html(body) + "\n" + html_sig
     msg.add_alternative(html, subtype="html")
+    raw = msg.as_bytes()
     if dry:
-        return msg["Message-ID"]
+        return msg["Message-ID"], raw, "dry-run"
     context = ssl.create_default_context()
     if SMTP_PORT == 465:
-        with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, context=context, timeout=45) as s:
-            s.login(from_addr, password)
-            s.send_message(msg)
+        s = smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, context=context, timeout=45)
     else:
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=45) as s:
+        s = smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=45)
+    dec = lambda b: (b.decode("utf-8", "replace") if isinstance(b, bytes) else str(b)).strip()
+    try:
+        if SMTP_PORT != 465:
             s.starttls(context=context)
-            s.login(from_addr, password)
-            s.send_message(msg)
-    return msg["Message-ID"]
+        s.login(from_addr, password)
+        # talk SMTP by hand so the server's own answers end up in the log
+        c_mail, r_mail = s.mail(from_addr)
+        if c_mail != 250:
+            raise smtplib.SMTPDataError(c_mail, r_mail)
+        c_rcpt, r_rcpt = s.rcpt(to_addr)
+        if c_rcpt not in (250, 251):
+            raise smtplib.SMTPRecipientsRefused({to_addr: (c_rcpt, r_rcpt)})
+        c_data, r_data = s.data(raw)
+        if c_data != 250:
+            raise smtplib.SMTPDataError(c_data, r_data)
+        resp = (f"MAIL {c_mail} {dec(r_mail)} | RCPT {c_rcpt} {dec(r_rcpt)} "
+                f"| DATA {c_data} {dec(r_data)}")
+    finally:
+        try:
+            s.quit()
+        except Exception:
+            pass
+    return msg["Message-ID"], raw, resp
 
 
 def password_for(mailbox):
     key = f"PASS_{mailbox.upper()}"
     return os.getenv(key) or os.getenv(f"MB_{mailbox.upper()}_PASS") or ""
+
+
+SENT_NAMES = {"sent", "sent items", "sent messages", "sent-mail", "sent mail",
+              "sent objects", "sentbox"}
+
+
+def sent_folder_from_list(lines):
+    """Pick the Sent folder out of an IMAP LIST response: the \\Sent flag first, then a name match."""
+    parsed = []
+    for line in lines or []:
+        if not line:
+            continue
+        s = line.decode("utf-8", "replace") if isinstance(line, bytes) else str(line)
+        m = re.match(r'\((?P<flags>[^)]*)\)\s+(?P<delim>"[^"]*"|NIL)\s+(?P<name>.+)$', s)
+        if not m:
+            continue
+        name = m.group("name").strip()
+        if len(name) >= 2 and name[0] == '"' and name[-1] == '"':
+            name = name[1:-1].replace('\\"', '"')
+        parsed.append((name, m.group("flags").lower()))
+    for name, flags in parsed:
+        if "\\sent" in flags:
+            return name
+    for name, _ in parsed:
+        tail = re.split(r"[./]", name)[-1].strip().lower()
+        if tail in SENT_NAMES:
+            return name
+    for name, _ in parsed:
+        if "sent" in name.lower():
+            return name
+    return "INBOX.Sent"
+
+
+def imap_append_sent(mailbox, password, raw, message_id):
+    """Store a copy of an outgoing message in the mailbox's own Sent folder, then look it up again."""
+    if not password:
+        return {"ok": False, "error": "no password"}
+    M = None
+    try:
+        M = imaplib.IMAP4_SSL(IMAP_HOST, timeout=30)
+        M.login(f"{mailbox}@{MAIL_DOMAIN}", password)
+        typ, data = M.list()
+        folder = sent_folder_from_list(data if typ == "OK" else [])
+        typ, resp = M.append(folder, "\\Seen", imaplib.Time2Internaldate(time.time()), raw)
+        if typ != "OK":
+            err = resp[0] if resp and isinstance(resp[0], bytes) else str(resp)
+            return {"ok": False, "folder": folder,
+                    "error": (err.decode("utf-8", "replace") if isinstance(err, bytes) else err)[:200]}
+        verified = None
+        typ, _ = M.select(folder, readonly=True)
+        if typ == "OK" and message_id:
+            typ, found = M.search(None, "HEADER", "Message-ID", message_id)
+            verified = bool(typ == "OK" and found and found[0].strip())
+        return {"ok": True, "folder": folder, "verified": verified}
+    except Exception as e:
+        return {"ok": False, "error": str(e)[:200]}
+    finally:
+        if M is not None:
+            try:
+                M.logout()
+            except Exception:
+                pass
 
 
 def imap_has_reply(mailbox, password, domain, since_days=45):
@@ -691,18 +771,27 @@ def run(args):
             if args.live:
                 if not pw:
                     raise SystemExit(f"password for {mb}@{MAIL_DOMAIN} is not set")
-                mid = smtp_send(mb, pw, to_addr, mail["subject"], mail["body"],
-                                mail["plain_sig"], mail["html_sig"], s.get("company", ""))
+                mid, raw, smtp_resp = smtp_send(mb, pw, to_addr, mail["subject"], mail["body"],
+                                                mail["plain_sig"], mail["html_sig"],
+                                                s.get("company", ""))
             else:
-                mid = smtp_send(mb, "", to_addr, mail["subject"], mail["body"],
-                                mail["plain_sig"], mail["html_sig"], s.get("company", ""), dry=True)
+                mid, raw, smtp_resp = smtp_send(mb, "", to_addr, mail["subject"], mail["body"],
+                                                mail["plain_sig"], mail["html_sig"],
+                                                s.get("company", ""), dry=True)
         except Exception as e:
             outputs.append({**s, "error": str(e)[:300]})
             continue
 
-        outputs.append({**s, "mailbox": mb, "to": to_addr, "message_id": mid,
-                        "subject": mail["subject"], "code": mail["code"], "lang": lang,
-                        "bytes": len(mail["body"]) + len(mail["html_sig"])})
+        out = {**s, "mailbox": mb, "to": to_addr, "message_id": mid,
+               "subject": mail["subject"], "code": mail["code"], "lang": lang,
+               "bytes": len(mail["body"]) + len(mail["html_sig"])}
+        if args.live:
+            # SMTP does not keep a copy: store one in the sending mailbox's Sent folder
+            out["smtp"] = smtp_resp
+            out["sent_copy"] = imap_append_sent(mb, pw, raw, mid)
+            if not out["sent_copy"].get("ok"):
+                print(f"  ! Sent copy failed for {mid}: {out['sent_copy']}")
+        outputs.append(out)
 
         if args.live and not args.test_to:
             record(src, s, mail, mb, now)

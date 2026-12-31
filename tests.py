@@ -98,5 +98,23 @@ S.record(src2, {"kind": "followup", "row": 7, "which": 1, "company": "Acme", "em
 check("FU1 update range", src2.calls[0][1][0][0], "FollowUps!E7:G7")
 check("FU1 marks result", src2.calls[0][1][0][1][0][2], "fu1 sent")
 
+# --- Sent-folder picking from an IMAP LIST response
+LIST_HOSTINGER = [
+    b'(\\HasNoChildren) "." "INBOX"',
+    b'(\\HasNoChildren) "." "INBOX.Drafts"',
+    b'(\\Sent \\HasNoChildren) "." "INBOX.Sent"',
+    b'(\\Trash \\HasNoChildren) "." "INBOX.Trash"',
+]
+check("sent folder by flag", S.sent_folder_from_list(LIST_HOSTINGER), "INBOX.Sent")
+check("sent folder without flag",
+      S.sent_folder_from_list([b'(\\HasNoChildren) "." "INBOX"',
+                               b'(\\HasNoChildren) "." "INBOX.Sent Items"']), "INBOX.Sent Items")
+check("sent folder quoted name",
+      S.sent_folder_from_list([b'(\\HasNoChildren) "/" "Sent Messages"']), "Sent Messages")
+check("sent folder fallback", S.sent_folder_from_list([]), "INBOX.Sent")
+check("sent folder ignores drafts",
+      S.sent_folder_from_list([b'(\\HasNoChildren) "." "INBOX.Drafts"',
+                               b'(\\HasNoChildren) "." "INBOX.Sent"']), "INBOX.Sent")
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
