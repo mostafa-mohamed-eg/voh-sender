@@ -1124,7 +1124,13 @@ def run(args):
                                                 mail["plain_sig"], mail["html_sig"],
                                                 s.get("company", ""), dry=True)
         except Exception as e:
-            outputs.append({**s, "error": str(e)[:300]})
+            err = str(e)[:300]
+            outputs.append({**s, "error": err})
+            if args.live and not args.test_to:
+                try:
+                    record_failure(src, s, mb, now, err)
+                except Exception as e2:
+                    print(f"  ! could not record failure: {e2}")
             continue
 
         out = {**s, "mailbox": mb, "to": to_addr, "message_id": mid,
@@ -1163,6 +1169,17 @@ def send_note(smtp_resp, sent_copy, mid=""):
     if mid:
         parts.append(f"mid:{mid}")
     return " · ".join(parts)
+
+
+def record_failure(src, s, mailbox, now, err):
+    """Leave a visible trace of a failed send (e.g. a 4xx rate-limit reply) in Send History."""
+    d = now.astimezone(ZoneInfo(USER_TZ))
+    code = re.search(r"\b(4\d\d|5\d\d)\b", err or "")
+    src.append(TAB_HISTORY, [[d.strftime("%Y-%m-%d"), d.strftime("%H:%M"), s.get("company", ""),
+                              s.get("email", ""), norm_domain(s.get("site") or s.get("domain") or ""),
+                              s.get("country", ""), f"{mailbox}@{MAIL_DOMAIN}",
+                              "Send" if s["kind"] == "first" else f"Follow-up {s['which']}",
+                              "FAILED " + (code.group(1) if code else ""), ("error " + (err or ""))[:200]]])
 
 
 def record(src, s, mail, mailbox, now, note=""):
