@@ -69,6 +69,7 @@ IMAP_HOST = os.getenv("IMAP_HOST", "imap.hostinger.com")
 
 BIZ_START = int(os.getenv("BIZ_START", "8"))
 BIZ_END = int(os.getenv("BIZ_END", "14"))          # send only when local hour < BIZ_END
+HONOR_LOCAL_HOURS = os.getenv("HONOR_LOCAL_HOURS", "0") == "1"
 EMAILS_PER_RUN = int(os.getenv("EMAILS_PER_RUN", "1"))
 MAX_PER_MAILBOX = int(os.getenv("MAX_PER_MAILBOX", "90"))
 SCAN_ROWS = int(os.getenv("SCAN_ROWS", "3000"))
@@ -799,7 +800,7 @@ def history_candidates(src, sel, now):
             continue
         if due_on > today:
             continue
-        if not sel.in_window(e["first"]["country"], now):
+        if HONOR_LOCAL_HOURS and not sel.in_window(e["first"]["country"], now):
             continue
         out.append({"kind": "followup", "row": None, "which": len(e["fus"]) + 1,
                     "company": e["first"]["company"], "email": e["first"]["email"],
@@ -967,7 +968,7 @@ def run(args):
     runs_per_day = (24 * 60) // RUN_MINUTES
     n_new = max(len(MAILBOXES_NEW), 1)
     # how many runs of the day may send a first email, so that each mailbox stays under the cap
-    # one slot = one email from EACH mailbox in the rotation, so slots == per-mailbox daily cap
+    # one slot = one email from EACH mailbox, MAX_PER_MAILBOX slots spread evenly across the day
     new_slots = min(MAX_PER_MAILBOX, runs_per_day)
     run_index = int(now.timestamp() // (RUN_MINUTES * 60)) % runs_per_day
     # Bresenham spread: this run is a "first email" slot when the slot counter ticks over
@@ -975,6 +976,7 @@ def run(args):
     slot_next = ((run_index + 1) * new_slots) // runs_per_day
     is_new_slot = slot_next > slot_now
     new_index = slot_now
+    # follow-ups ride the same slots, so info@ also sends exactly MAX_PER_MAILBOX times a day
     mailbox = MAILBOXES_NEW[new_index % n_new] if not args.test_mailbox else args.test_mailbox
 
     total = src.total_rows()
@@ -1019,7 +1021,7 @@ def run(args):
             for row_no, r in rows:
                 if sel.reason(r) is not None:
                     continue
-                if not args.ignore_hours and not sel.in_window(str(r[1]) if len(r) > 1 else "", now):
+                if HONOR_LOCAL_HOURS and not args.ignore_hours and not sel.in_window(str(r[1]) if len(r) > 1 else "", now):
                     continue
                 candidates.append((row_no, r))
                 if len(candidates) >= want * 3:
@@ -1064,7 +1066,7 @@ def run(args):
     for f in due[:fu_want]:
         sends.append({"kind": "followup", **f, "country": None})
     hist_due = []
-    if (FU_FROM_HISTORY and len(sends) < fu_want and run_index % FU_SLOT_EVERY == 0
+    if (FU_FROM_HISTORY and len(sends) < fu_want and is_new_slot
             and sent_today_mb.get(FOLLOWUP_MAILBOX, 0) < MAX_PER_MAILBOX):
         hist_due, sent_today = history_candidates(src, sel, now)
         report["followups_today"] = sent_today
