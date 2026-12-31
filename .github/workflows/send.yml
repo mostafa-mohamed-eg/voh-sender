@@ -1,0 +1,61 @@
+name: voh-sender
+
+# One cycle every 5 minutes. Each cycle sends at most one email.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run or live"
+        default: "dry-run"
+        type: choice
+        options: [dry-run, live]
+
+concurrency:
+  group: voh-sender          # never let two cycles overlap
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write            # required for Workload Identity Federation
+
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Sign in to Google Cloud (Workload Identity Federation, no key file)
+        uses: google-github-actions/auth@v2
+        with:
+          project_id: voh-sender
+          workload_identity_provider: projects/798139058428/locations/global/workloadIdentityPools/github/providers/github
+          service_account: voh-sender@voh-sender.iam.gserviceaccount.com
+
+      - name: Send one cycle
+        env:
+          PASS_SALES: ${{ secrets.PASS_SALES }}
+          PASS_EXPORT: ${{ secrets.PASS_EXPORT }}
+          PASS_INFO: ${{ secrets.PASS_INFO }}
+          SENDER_LIVE: ${{ vars.SENDER_LIVE }}
+          ROTATION: "sales,export"
+          MAX_PER_MAILBOX: "96"
+          EMAILS_PER_RUN: "1"
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" = "live" ]; then
+            python sender.py --live
+          elif [ "$SENDER_LIVE" = "1" ]; then
+            python sender.py --live
+          else
+            echo "SENDER_LIVE is not 1 - running a dry cycle"
+            python sender.py --dry-run
+          fi

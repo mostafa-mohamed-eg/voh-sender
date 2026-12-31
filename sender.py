@@ -1,0 +1,766 @@
+#!/usr/bin/env python3
+"""
+Virgin One Herbs - automated outreach sender.
+
+One run = one cycle of the cron (every 5 minutes):
+  1. read the Global Herbs Buyers sheet (Prospects + exclusions + FollowUps)
+  2. pick the next eligible company whose local time is inside business hours
+  3. send ONE email from the mailbox whose turn it is (sales -> export -> info)
+  4. record the send (Prospects F/G, FollowUps, Send History)
+
+Eligibility (all must hold):
+  L  starts with "VERIFIED" and carries no do-not-email / dnc / dnr / bounce tag
+  F  is empty, "No" or "Not checked"
+  C  is a real address on the company's own domain (same as the site in D);
+     free mailboxes (gmail, yahoo, hotmail, ISP mail...) are skipped
+  domain is not in "Contacted (do not email)", "Ops lists (sender)" dnr/dnc,
+     or "Blocked Domains"
+  the company's country resolves to a timezone and its local time is 08:00-14:00
+
+Run with --dry-run to print what it would do without sending or writing.
+"""
+
+import argparse
+import base64
+import datetime as dt
+import email.utils
+import hashlib
+import imaplib
+import json
+import os
+import random
+import re
+import smtplib
+import ssl
+import sys
+import time
+import unicodedata
+from email.message import EmailMessage
+from pathlib import Path
+
+try:
+    from zoneinfo import ZoneInfo
+except ImportError:  # pragma: no cover
+    ZoneInfo = None
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE / "data"
+
+SHEET_ID = os.getenv("SHEET_ID", "1RnOvhKeFihHAppZvoSirQume04CyHztnac1WDdLBgzo")
+TPL_SHEET_ID = os.getenv("TPL_SHEET_ID", "1UJLkgD7KKVCe_ib87DMJIBCu_O_3jWma3LKpjTyh1Vw")
+
+TAB_PROSPECTS = "Prospects"
+TAB_CONTACTED = "Contacted (do not email)"
+TAB_OPS = "Ops lists (sender)"
+TAB_BLOCKED = "Blocked Domains"
+TAB_FOLLOWUPS = "FollowUps"
+TAB_HISTORY = "Send History"
+TAB_COVERAGE = "Coverage"
+
+MAILBOXES_NEW = [m for m in os.getenv("ROTATION", "sales,export").split(",") if m.strip()]
+MAIL_DOMAIN = "virginoneherbs.com"
+FOLLOWUP_MAILBOX = os.getenv("FOLLOWUP_MAILBOX", "info")
+
+SMTP_HOST = os.getenv("SMTP_HOST", "smtp.hostinger.com")
+SMTP_PORT = int(os.getenv("SMTP_PORT", "465"))
+IMAP_HOST = os.getenv("IMAP_HOST", "imap.hostinger.com")
+
+BIZ_START = int(os.getenv("BIZ_START", "8"))
+BIZ_END = int(os.getenv("BIZ_END", "14"))          # send only when local hour < BIZ_END
+EMAILS_PER_RUN = int(os.getenv("EMAILS_PER_RUN", "1"))
+MAX_PER_MAILBOX = int(os.getenv("MAX_PER_MAILBOX", "96"))
+SCAN_ROWS = int(os.getenv("SCAN_ROWS", "3000"))
+MAX_WINDOWS = int(os.getenv("MAX_WINDOWS", "3"))
+FU_DAYS = int(os.getenv("FU_DAYS", "7"))
+FU_PER_RUN = int(os.getenv("FU_PER_RUN", "1"))
+USER_TZ = os.getenv("USER_TZ", "Africa/Cairo")
+RUN_MINUTES = int(os.getenv("RUN_MINUTES", "5"))
+
+FREE_MAIL = {
+    "gmail.com", "googlemail.com", "yahoo.com", "yahoo.co.uk", "yahoo.co.in", "yahoo.fr",
+    "yahoo.es", "yahoo.de", "yahoo.it", "yahoo.com.br", "yahoo.com.mx", "yahoo.com.tr",
+    "ymail.com", "rocketmail.com", "hotmail.com", "hotmail.co.uk", "hotmail.fr", "hotmail.it",
+    "hotmail.es", "hotmail.de", "outlook.com", "outlook.fr", "live.com", "live.co.uk",
+    "msn.com", "aol.com", "aol.fr", "icloud.com", "me.com", "mac.com", "mail.com",
+    "gmx.de", "gmx.net", "gmx.at", "web.de", "t-online.de", "freenet.de", "posteo.de",
+    "mail.ru", "inbox.ru", "list.ru", "bk.ru", "yandex.ru", "yandex.com", "yandex.ua",
+    "protonmail.com", "proton.me", "tutanota.com", "zoho.com", "gmail.co.uk",
+    "orange.fr", "wanadoo.fr", "free.fr", "sfr.fr", "laposte.net", "bbox.fr", "aliceadsl.fr",
+    "libero.it", "virgilio.it", "tiscali.it", "alice.it", "tin.it", "fastwebnet.it",
+    "telefonica.net", "terra.es", "telefonica.es", "hotmail.es", "ya.com",
+    "sapo.pt", "clix.pt", "mail.pt", "uol.com.br", "bol.com.br", "terra.com.br",
+    "ig.com.br", "globo.com", "hotmail.com.br", "outlook.com.br",
+    "wp.pl", "o2.pl", "interia.pl", "op.pl", "onet.pl", "gazeta.pl", "poczta.onet.pl",
+    "seznam.cz", "email.cz", "centrum.cz", "atlas.cz", "abv.bg", "mail.bg",
+    "naver.com", "daum.net", "hanmail.net", "nate.com", "qq.com", "163.com", "126.com",
+    "sina.com", "sohu.com", "aliyun.com", "rediffmail.com", "rediff.com", "sify.com",
+    "bigpond.com", "bigpond.net.au", "optusnet.com.au", "iinet.net.au", "singnet.com.sg",
+    "pacifc.net.sg", "pacific.net.sg", "netvigator.com", "hkbn.net", "skynet.be",
+    "telenet.be", "tele2.nl", "kpnmail.nl", "ziggo.nl", "xs4all.nl", "planet.nl",
+    "hetnet.nl", "home.nl", "chello.nl", "bluewin.ch", "hispeed.ch", "sunrise.ch",
+    "gmx.ch", "blueyonder.co.uk", "btinternet.com", "sky.com", "virginmedia.com",
+    "ntlworld.com", "talktalk.net", "ntl.com", "hotmail.gr", "otenet.gr", "forthnet.gr",
+    "vodafone.it", "vodafone.de", "vodafone.com.tr", "ttnet.com.tr", "superonline.com",
+    "turk.net", "mynet.com", "e-kolay.net", "pars.com.tr", "yahoo.com.ar", "yahoo.com.co",
+    "hotmail.com.ar", "ciudad.com.ar", "speedy.com.ar", "fibertel.com.ar",
+    "yahoo.com.sg", "yahoo.com.my", "hotmail.my", "yahoo.com.ph", "hotmail.ph",
+    "gmail.com.my", "yahoo.co.id", "hotmail.co.id", "yahoo.co.th", "hotmail.co.th",
+    "yahoo.com.vn", "gmail.com.vn", "hotmail.com.vn", "yahoo.com.pk", "hotmail.com.pk",
+    "yahoo.co.jp", "hotmail.co.jp", "docomo.ne.jp", "ezweb.ne.jp", "softbank.ne.jp",
+    "yahoo.com.tw", "hotmail.com.tw", "gmail.com.tw", "yahoo.com.hk", "hotmail.com.hk",
+    "yahoo.com.au", "hotmail.com.au", "yahoo.co.nz", "hotmail.co.nz",
+    "gmail.com.au", "outlook.com.au", "yahoo.com.br", "hotmail.co.uk",
+}
+
+
+# --------------------------------------------------------------------------- utils
+
+def norm_domain(value: str) -> str:
+    s = (value or "").strip().lower()
+    s = re.sub(r"^[a-z]+://", "", s)
+    s = s.split("/")[0].split("?")[0].split("#")[0]
+    s = re.sub(r"^www\.", "", s)
+    s = s.strip(". ")
+    return s
+
+
+def email_domain(addr: str) -> str:
+    addr = (addr or "").strip().lower()
+    return addr.split("@")[-1].strip() if "@" in addr else ""
+
+
+EMAIL_RE = re.compile(r"^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$", re.I)
+
+
+def valid_email(addr: str) -> bool:
+    return bool(EMAIL_RE.match((addr or "").strip()))
+
+
+def same_domain(mail_dom: str, site_dom: str) -> bool:
+    if not mail_dom or not site_dom:
+        return False
+    return mail_dom == site_dom or mail_dom.endswith("." + site_dom) or site_dom.endswith("." + mail_dom)
+
+
+def fold(s: str) -> str:
+    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+def now_utc() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def stamp(d: dt.datetime) -> str:
+    try:
+        tz = ZoneInfo(USER_TZ)
+    except Exception:
+        tz = dt.timezone(dt.timedelta(hours=2))
+    return d.astimezone(tz).strftime("%Y-%m-%d %H:%M")
+
+
+# --------------------------------------------------------------------------- data sources
+
+class Snapshot:
+    """Offline data source used by the dry run: reads JSON files captured from the sheet."""
+
+    def __init__(self, folder: Path):
+        self.folder = folder
+
+    def _json(self, name):
+        return json.loads((self.folder / name).read_text())
+
+    def prospects_window(self, start_row, rows):
+        chunks = sorted(self.folder.glob("p*.jsonl"))
+        out = []
+        for f in chunks:
+            for line in f.read_text().splitlines():
+                d = json.loads(line)
+                for i, r in enumerate(d["values"]):
+                    row_no = d["start"] + i
+                    if start_row <= row_no < start_row + rows:
+                        out.append((row_no, r))
+        return sorted(out)
+
+    def contacted(self):
+        doms = set()
+        for name in ("contacted1.json", "contacted2.json"):
+            p = self.folder / name
+            if p.exists():
+                for r in self._json(name).get("values", [])[1:]:
+                    if r and r[0]:
+                        doms.add(norm_domain(str(r[0])))
+        return doms
+
+    def ops(self):
+        dnr, dnc = set(), set()
+        for r in self._json("ops.json").get("values", [])[1:]:
+            if not r or len(r) < 2:
+                continue
+            kind, dom = str(r[0]).strip().lower(), norm_domain(str(r[1]))
+            if kind == "dnr":
+                dnr.add(dom)
+            elif kind == "dnc":
+                dnc.add(dom)
+        return dnr, dnc
+
+    def blocked(self):
+        out = set()
+        for r in self._json("blocked.json").get("values", [])[1:]:
+            if r and r[0]:
+                out.add(norm_domain(str(r[0])))
+        return out
+
+    def followups(self):
+        vals = self._json("followups.json").get("values", [])
+        return [(i + 1, r) for i, r in enumerate(vals)]
+
+    def total_rows(self):
+        hi = 0
+        for f in self.folder.glob("p*.jsonl"):
+            for line in f.read_text().splitlines():
+                d = json.loads(line)
+                hi = max(hi, d["start"] + len(d["values"]) - 1)
+        return hi or 136745
+
+
+class Sheets:
+    """Live Google Sheets source.
+
+    Auth: Application Default Credentials. In GitHub Actions the workflow signs in with
+    Workload Identity Federation (no key file); locally a service-account JSON works too
+    (GOOGLE_SA_JSON / GOOGLE_SA_FILE / GOOGLE_APPLICATION_CREDENTIALS).
+    """
+
+    API = "https://sheets.googleapis.com/v4/spreadsheets"
+    SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
+
+    def __init__(self, sheet_id: str):
+        import google.auth
+        from google.auth.transport.requests import AuthorizedSession
+        from google.oauth2 import service_account
+
+        raw = os.getenv("GOOGLE_SA_JSON") or ""
+        if not raw and os.getenv("GOOGLE_SA_FILE"):
+            raw = Path(os.getenv("GOOGLE_SA_FILE")).read_text()
+        if raw:
+            self.creds = service_account.Credentials.from_service_account_info(
+                json.loads(raw), scopes=self.SCOPES)
+        else:
+            self.creds, _ = google.auth.default(scopes=self.SCOPES)
+        self.sheet_id = sheet_id
+        self.session = AuthorizedSession(self.creds)
+        self.reads = 0
+
+    def _get(self, rng, value_render="UNFORMATTED_VALUE", tries=4):
+        import requests
+        url = f"{self.API}/{self.sheet_id}/values/{requests.utils.quote(rng, safe='')}"
+        for attempt in range(tries):
+            try:
+                r = self.session.get(url, params={"valueRenderOption": value_render}, timeout=60)
+                self.reads += 1
+                if r.status_code == 200:
+                    return r.json().get("values", [])
+                if r.status_code in (429, 500, 503):
+                    time.sleep(2 ** attempt)
+                    continue
+                raise RuntimeError(f"GET {rng}: HTTP {r.status_code} {r.text[:200]}")
+            except Exception:
+                if attempt == tries - 1:
+                    raise
+                time.sleep(2 ** attempt)
+        return []
+
+    def _quote(self, tab):
+        import requests
+        return requests.utils.quote(tab, safe="")
+
+    def prospects_window(self, start_row, rows):
+        import requests
+        tab = self._quote(TAB_PROSPECTS)
+        out, row = [], start_row
+        end = start_row + rows - 1
+        step = 300
+        while row <= end:
+            e = min(row + step - 1, end)
+            vals = self._get(f"{tab}!A{row}:L{e}")
+            for i, r in enumerate(vals):
+                out.append((row + i, r))
+            row = e + 1
+        return out
+
+    def column(self, tab, col, limit=4000):
+        vals = self._get(f"{self._quote(tab)}!{col}1:{col}{limit}")
+        return vals
+
+    def contacted(self):
+        vals = self._get(f"{self._quote(TAB_CONTACTED)}!A1:A6000")
+        return {norm_domain(str(r[0])) for r in vals[1:] if r and r[0]}
+
+    def ops(self):
+        vals = self._get(f"{self._quote(TAB_OPS)}!A1:B600")
+        dnr, dnc = set(), set()
+        for r in vals[1:]:
+            if not r or len(r) < 2:
+                continue
+            kind, dom = str(r[0]).strip().lower(), norm_domain(str(r[1]))
+            if kind == "dnr":
+                dnr.add(dom)
+            elif kind == "dnc":
+                dnc.add(dom)
+        return dnr, dnc
+
+    def blocked(self):
+        vals = self._get(f"{self._quote(TAB_BLOCKED)}!A1:A4000")
+        return {norm_domain(str(r[0])) for r in vals[1:] if r and r[0]}
+
+    def followups(self):
+        vals = self._get(f"{self._quote(TAB_FOLLOWUPS)}!A1:H6000")
+        return [(i + 1, r) for i, r in enumerate(vals)]
+
+    def total_rows(self):
+        vals = self._get(f"{self._quote(TAB_COVERAGE)}!A1:C300")
+        for r in vals:
+            if r and str(r[0]).strip().upper() == "TOTAL" and len(r) > 1:
+                try:
+                    return int(r[1])
+                except Exception:
+                    pass
+        return 136745
+
+    # ---- writes
+    def batch_update(self, data):
+        url = f"{self.API}/{self.sheet_id}/values:batchUpdate"
+        body = {"valueInputOption": "USER_ENTERED",
+                "data": [{"range": r, "values": v} for r, v in data]}
+        r = self.session.post(url, json=body, timeout=60)
+        if r.status_code != 200:
+            raise RuntimeError(f"batchUpdate: HTTP {r.status_code} {r.text[:300]}")
+        return r.json()
+
+    def append(self, tab, values):
+        import requests
+        url = f"{self.API}/{self.sheet_id}/values/{self._quote(tab)}:append"
+        r = self.session.post(url, timeout=60,
+                              params={"valueInputOption": "USER_ENTERED",
+                                      "insertDataOption": "INSERT_ROWS"},
+                              json={"values": values})
+        if r.status_code != 200:
+            raise RuntimeError(f"append {tab}: HTTP {r.status_code} {r.text[:300]}")
+        return r.json()
+
+
+# --------------------------------------------------------------------------- content
+
+class Library:
+    """The approved email library (Components tab), shipped as data/components.json."""
+
+    def __init__(self, path: Path = DATA / "components.json"):
+        comps = json.loads(path.read_text())
+        self.by_lang = {}
+        for c in comps:
+            self.by_lang.setdefault(c["lang"], {}).setdefault(c["type"], []).append(c)
+
+    def pick(self, lang, kind, seed, index=None):
+        items = self.by_lang.get(lang, {}).get(kind) or self.by_lang["EN"][kind]
+        items = sorted(items, key=lambda c: c["code"])
+        if index is None:
+            h = hashlib.sha256(seed.encode()).digest()
+            index = h[0] % len(items)
+        return items[index % len(items)]
+
+    def build_first(self, lang, company, seed, mailbox_addr):
+        s = self.pick(lang, "First - Subject", seed + "|s")
+        o = self.pick(lang, "First - Opening", seed + "|o")
+        b = self.pick(lang, "First - Product bullets", seed + "|b")
+        r = self.pick(lang, "First - Request line", seed + "|r")
+        c = self.pick(lang, "First - Close", seed + "|c")
+        g = self.pick(lang, "First - Signature", seed + "|g")
+        hs = self.pick(lang, "HTML Signature", seed + "|hs", index=0)
+        body = "\n\n".join([o["text"], b["text"], r["text"], c["text"]])
+        code = "/".join(x["code"] for x in (s, o, b, r, c))
+        return {
+            "subject": fill(s["text"], company),
+            "body": fill(body, company),
+            "plain_sig": retarget_sig(fill(g["text"], company), mailbox_addr),
+            "html_sig": retarget_sig(fill(hs["text"], company), mailbox_addr),
+            "code": code,
+        }
+
+    def build_reminder(self, lang, company, seed, mailbox_addr, which=1):
+        s = self.pick(lang, "Reminder - Subject", seed + f"|rs{which}")
+        o = self.pick(lang, "Reminder - Opening", seed + f"|ro{which}")
+        f = self.pick(lang, "Reminder - Follow-up line", seed + f"|rf{which}")
+        c = self.pick(lang, "Reminder - Close", seed + f"|rc{which}")
+        g = self.pick(lang, "Reminder - Signature", seed + f"|rg{which}")
+        hs = self.pick(lang, "HTML Signature", seed + "|hs", index=0)
+        body = "\n\n".join([o["text"], f["text"], c["text"]])
+        code = "/".join(x["code"] for x in (s, o, f, c))
+        return {
+            "subject": fill(s["text"], company),
+            "body": fill(body, company),
+            "plain_sig": retarget_sig(fill(g["text"], company), mailbox_addr),
+            "html_sig": retarget_sig(fill(hs["text"], company), mailbox_addr),
+            "code": code,
+        }
+
+
+def fill(text: str, company: str) -> str:
+    return (text or "").replace("{Company}", company)
+
+
+def retarget_sig(sig: str, mailbox_addr: str) -> str:
+    """The library signature carries export@; a mail sent from sales@ must sign as sales@."""
+    sig = re.sub(r"export@virginoneherbs\.com", mailbox_addr, sig)
+    return sig
+
+
+def body_to_html(body: str) -> str:
+    parts = []
+    for para in (body or "").split("\n\n"):
+        lines = "<br>\n".join(escape_html(x) for x in para.split("\n"))
+        parts.append(f'<p style="margin:0 0 12px 0;">{lines}</p>')
+    return ('<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;'
+            'line-height:1.55;color:#1f1f1f;">' + "\n".join(parts) + "</div>")
+
+
+def escape_html(s: str) -> str:
+    return (s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+# --------------------------------------------------------------------------- selection
+
+class Selector:
+    def __init__(self, src, lib, country_meta, dry=False, log=print):
+        self.src = src
+        self.lib = lib
+        self.meta = country_meta
+        self.dry = dry
+        self.log = log
+        self.contacted = src.contacted()
+        self.dnr, self.dnc = src.ops()
+        self.blocked = src.blocked()
+
+    def country_meta(self, country):
+        c = (country or "").strip()
+        if c in self.meta:
+            return self.meta[c]
+        for k, v in self.meta.items():
+            if fold(k) == fold(c):
+                return v
+        return None
+
+    def reason(self, row):
+        """Return None when the row is eligible, else a short reason string."""
+        g = lambda i: (str(row[i]).strip() if i < len(row) and row[i] is not None else "")
+        review = g(11)
+        low = review.lower()
+        if not low.startswith("verified"):
+            return "not VERIFIED"
+        for tag in ("do-not-email", "do not email", "dnc", "dnr", "bounce", "opted out"):
+            if tag in low:
+                return "tagged " + tag
+        f = g(5).strip().lower()
+        if f not in ("", "no", "not checked", "not checked.", "-"):
+            return "already handled (F=%s)" % (g(5)[:24] or "")
+        addr, site = g(2), g(3)
+        if not valid_email(addr):
+            return "no usable email"
+        if not site:
+            return "no site"
+        ed, sd = email_domain(addr), norm_domain(site)
+        if ed in FREE_MAIL:
+            return "free mailbox"
+        if not same_domain(ed, sd):
+            return "email not on company domain"
+        if ed in self.contacted or sd in self.contacted:
+            return "domain in Contacted"
+        if ed in self.dnr or sd in self.dnr:
+            return "dnr"
+        if ed in self.dnc or sd in self.dnc:
+            return "dnc"
+        if ed in self.blocked or sd in self.blocked:
+            return "blocked domain"
+        meta = self.country_meta(g(1))
+        if not meta or not meta.get("tz"):
+            return "no timezone for country"
+        return None
+
+    def local_hour(self, country, at: dt.datetime):
+        meta = self.country_meta(country)
+        if not meta or not meta.get("tz"):
+            return None
+        try:
+            tz = ZoneInfo(meta["tz"])
+        except Exception:
+            return None
+        return at.astimezone(tz).hour
+
+    def in_window(self, country, at: dt.datetime):
+        h = self.local_hour(country, at)
+        return h is not None and BIZ_START <= h < BIZ_END
+
+    def language(self, country):
+        meta = self.country_meta(country)
+        return (meta or {}).get("lang", "EN")
+
+
+# --------------------------------------------------------------------------- sending
+
+def smtp_send(mailbox, password, to_addr, subject, body, plain_sig, html_sig, company,
+              from_name="Mostafa Mohamed", dry=False):
+    from_addr = f"{mailbox}@{MAIL_DOMAIN}"
+    msg = EmailMessage()
+    msg["From"] = email.utils.formataddr((from_name, from_addr))
+    msg["To"] = to_addr
+    msg["Subject"] = subject
+    msg["Date"] = email.utils.formatdate(localtime=False)
+    msg["Message-ID"] = email.utils.make_msgid(domain=MAIL_DOMAIN)
+    msg["Reply-To"] = from_addr
+    msg["List-Unsubscribe"] = f"<mailto:{from_addr}?subject=unsubscribe>"
+    msg.set_content(body + "\n\n" + plain_sig)
+    html = body_to_html(body) + "\n" + html_sig
+    msg.add_alternative(html, subtype="html")
+    if dry:
+        return msg["Message-ID"]
+    context = ssl.create_default_context()
+    if SMTP_PORT == 465:
+        with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, context=context, timeout=45) as s:
+            s.login(from_addr, password)
+            s.send_message(msg)
+    else:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=45) as s:
+            s.starttls(context=context)
+            s.login(from_addr, password)
+            s.send_message(msg)
+    return msg["Message-ID"]
+
+
+def password_for(mailbox):
+    key = f"PASS_{mailbox.upper()}"
+    return os.getenv(key) or os.getenv(f"MB_{mailbox.upper()}_PASS") or ""
+
+
+def imap_has_reply(mailbox, password, domain, since_days=45):
+    """True when the mailbox holds an inbound message from that domain. Fails closed."""
+    if not password:
+        return None
+    try:
+        M = imaplib.IMAP4_SSL(IMAP_HOST, timeout=30)
+        M.login(f"{mailbox}@{MAIL_DOMAIN}", password)
+        M.select("INBOX", readonly=True)
+        since = (now_utc() - dt.timedelta(days=since_days)).strftime("%d-%b-%Y")
+        typ, data = M.search(None, f'(SINCE {since} FROM "{domain}")')
+        M.logout()
+        if typ != "OK":
+            return None
+        return bool(data and data[0].strip())
+    except Exception as e:
+        print(f"  ! IMAP check failed for {domain}: {e}")
+        return None
+
+
+# --------------------------------------------------------------------------- main cycle
+
+def run(args):
+    country_meta = json.loads((DATA / "country_meta.json").read_text())
+    lib = Library()
+    now = now_utc()
+
+    if args.snapshot:
+        src = Snapshot(Path(args.snapshot))
+    else:
+        src = Sheets(SHEET_ID)
+
+    sel = Selector(src, lib, country_meta)
+
+    runs_per_day = (24 * 60) // RUN_MINUTES
+    n_new = max(len(MAILBOXES_NEW), 1)
+    # how many runs of the day may send a first email, so that each mailbox stays under the cap
+    new_slots = (MAX_PER_MAILBOX * n_new) // max(EMAILS_PER_RUN, 1)
+    new_slots = min(new_slots, runs_per_day)
+    run_index = int(now.timestamp() // (RUN_MINUTES * 60)) % runs_per_day
+    # Bresenham spread: this run is a "first email" slot when the slot counter ticks over
+    slot_now = (run_index * new_slots) // runs_per_day
+    slot_next = ((run_index + 1) * new_slots) // runs_per_day
+    is_new_slot = slot_next > slot_now
+    new_index = slot_now
+    mailbox = MAILBOXES_NEW[new_index % n_new] if not args.test_mailbox else args.test_mailbox
+
+    total = src.total_rows()
+    report = {"run_index": run_index, "mailbox": mailbox, "utc": now.isoformat(timespec="seconds"),
+              "total_rows": total, "new_slot": is_new_slot, "sent": [], "skipped_windows": 0,
+              "daily_plan": {"runs_per_day": runs_per_day, "first_email_slots": new_slots,
+                             "per_mailbox_cap": MAX_PER_MAILBOX, "mailboxes_for_new": MAILBOXES_NEW}}
+
+    want = args.limit or (EMAILS_PER_RUN if is_new_slot else 0)
+    fu_want = FU_PER_RUN
+    candidates = []
+    windows = []
+    if want:
+        for w in range(MAX_WINDOWS):
+            if args.window_start:
+                start = args.window_start + w * SCAN_ROWS
+            else:
+                start = ((run_index * SCAN_ROWS) + w * SCAN_ROWS) % max(total - SCAN_ROWS, 1) + 2
+            windows.append(start)
+            rows = src.prospects_window(start, SCAN_ROWS)
+            if not rows:
+                report["skipped_windows"] += 1
+                continue
+            for row_no, r in rows:
+                if sel.reason(r) is not None:
+                    continue
+                if not args.ignore_hours and not sel.in_window(str(r[1]) if len(r) > 1 else "", now):
+                    continue
+                candidates.append((row_no, r))
+                if len(candidates) >= want * 3:
+                    break
+            if len(candidates) >= want * 3:
+                break
+    report["scan_windows"] = windows
+    report["candidates"] = [(c[0], str(c[1][0])[:40], str(c[1][1])) for c in candidates[:10]]
+
+    # ---- follow-ups due (only rows this script created: Source == auto)
+    due = []
+    for row_no, r in src.followups():
+        if row_no == 1 or not r:
+            continue
+        cell = lambda i: (str(r[i]).strip() if i < len(r) and r[i] is not None else "")
+        if cell(7).lower() != "auto":
+            continue
+        result = cell(6).lower()
+        if result.startswith(("replied", "no reply", "closed")):
+            continue
+        today = now.astimezone(ZoneInfo(USER_TZ)).date()
+        fu1, fu2 = cell(4), cell(5)
+        which = None
+        if result in ("", "fu0 sent") and fu1:
+            try:
+                if dt.date.fromisoformat(fu1[:10]) <= today:
+                    which = 1
+            except ValueError:
+                pass
+        if which is None and result == "fu1 sent" and fu2:
+            try:
+                if dt.date.fromisoformat(fu2[:10]) <= today:
+                    which = 2
+            except ValueError:
+                pass
+        if which:
+            due.append({"row": row_no, "company": cell(0), "email": cell(1),
+                        "domain": norm_domain(cell(2)), "which": which})
+    report["followups_due"] = due[:5]
+
+    sends = []
+    for f in due[:fu_want]:
+        sends.append({"kind": "followup", **f, "country": None})
+    for row_no, r in candidates:
+        if len([x for x in sends if x["kind"] == "first"]) >= want:
+            break
+        sends.append({"kind": "first", "row": row_no, "company": str(r[0]).strip(),
+                      "email": str(r[2]).strip(), "site": str(r[3]).strip(),
+                      "country": str(r[1]).strip()})
+
+    if not sends:
+        print(json.dumps({**report, "status": "nothing to send this run"}, ensure_ascii=False, indent=1))
+        return 0
+
+    outputs = []
+    for s in sends:
+        mb = FOLLOWUP_MAILBOX if s["kind"] == "followup" else mailbox
+        addr = f"{mb}@{MAIL_DOMAIN}"
+        lang = sel.language(s.get("country") or "")
+        seed = s["email"].lower()
+        if s["kind"] == "first":
+            mail = lib.build_first(lang, s["company"], seed, addr)
+        else:
+            mail = lib.build_reminder(lang, s["company"], seed, addr, which=s["which"])
+
+        if s["kind"] == "followup":
+            reply = imap_has_reply(mb, password_for(mb), s["domain"])
+            if reply is not False:  # None = could not check -> do not send
+                if reply and args.live:
+                    src.batch_update([(f"{TAB_FOLLOWUPS}!G{s['row']}", [["replied - stopped"]])])
+                outputs.append({**s, "skipped": "reply found" if reply else "reply check unavailable"})
+                continue
+
+        to_addr = args.test_to or s["email"]
+        pw = password_for(mb)
+        try:
+            if args.live:
+                if not pw:
+                    raise SystemExit(f"password for {mb}@{MAIL_DOMAIN} is not set")
+                mid = smtp_send(mb, pw, to_addr, mail["subject"], mail["body"],
+                                mail["plain_sig"], mail["html_sig"], s.get("company", ""))
+            else:
+                mid = smtp_send(mb, "", to_addr, mail["subject"], mail["body"],
+                                mail["plain_sig"], mail["html_sig"], s.get("company", ""), dry=True)
+        except Exception as e:
+            outputs.append({**s, "error": str(e)[:300]})
+            continue
+
+        outputs.append({**s, "mailbox": mb, "to": to_addr, "message_id": mid,
+                        "subject": mail["subject"], "code": mail["code"], "lang": lang,
+                        "bytes": len(mail["body"]) + len(mail["html_sig"])})
+
+        if args.live and not args.test_to:
+            record(src, s, mail, mb, now)
+
+    report["sent"] = outputs
+    print(json.dumps(report, ensure_ascii=False, indent=1))
+    return 0
+
+
+def record(src, s, mail, mailbox, now):
+    """Write the send into the sheet: Prospects F/G, FollowUps, Send History."""
+    d = now.astimezone(ZoneInfo(USER_TZ))
+    day = d.strftime("%Y-%m-%d")
+    stamp_full = d.strftime("Sent %Y-%m-%d %H:%M EET")
+    if s["kind"] == "first":
+        rng = f"{TAB_PROSPECTS}!F{s['row']}:G{s['row']}"
+        src.batch_update([(rng, [["Sent", stamp_full]])])
+        fu1 = (d.date() + dt.timedelta(days=FU_DAYS)).isoformat()
+        src.append(TAB_FOLLOWUPS, [[s["company"], s["email"], norm_domain(s["site"]), day, fu1, "", "", "auto"]])
+    else:
+        r = s["row"]
+        if s["which"] == 1:
+            fu2 = (d.date() + dt.timedelta(days=FU_DAYS)).isoformat()
+            src.batch_update([(f"{TAB_FOLLOWUPS}!E{r}:G{r}", [[day, fu2, "fu1 sent"]])])
+        else:
+            src.batch_update([(f"{TAB_FOLLOWUPS}!G{r}", [["fu2 sent - closed"]])])
+    src.append(TAB_HISTORY, [[day, d.strftime("%H:%M"), s.get("company", ""), s["email"],
+                              norm_domain(s.get("site") or s.get("domain") or ""), s.get("country", ""),
+                              f"{mailbox}@{MAIL_DOMAIN}", "Send" if s["kind"] == "first" else f"Follow-up {s['which']}",
+                              "Sent", f"auto {mail['code']}"]])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dry-run", action="store_true", help="print what would be sent, send nothing")
+    ap.add_argument("--live", action="store_true", help="actually send through SMTP")
+    ap.add_argument("--snapshot", help="folder with the captured sheet JSON (offline dry run)")
+    ap.add_argument("--limit", type=int, help="max emails this run")
+    ap.add_argument("--test-to", help="send everything to this address instead of the company")
+    ap.add_argument("--test-mailbox", help="force one mailbox (sales/export/info)")
+    ap.add_argument("--ignore-hours", action="store_true", help="ignore the 08:00-14:00 local window (testing only)")
+    ap.add_argument("--window-start", type=int, help="force the scan to start at this row")
+    ap.add_argument("--preview", help="render one email for a company name: NAME|COUNTRY|LANG")
+    args = ap.parse_args()
+
+    if args.preview:
+        country_meta = json.loads((DATA / "country_meta.json").read_text())
+        name, country, lang = (args.preview.split("|") + ["", "", ""])[:3]
+        lang = lang or (country_meta.get(country, {}).get("lang", "EN"))
+        lib = Library()
+        mail = lib.build_first(lang, name, f"preview-{name}", f"sales@{MAIL_DOMAIN}")
+        print(json.dumps(mail, ensure_ascii=False, indent=1))
+        print("\n--- TEXT ---\n" + mail["body"] + "\n\n" + mail["plain_sig"])
+        return 0
+    if not args.live:
+        args.dry_run = True
+    return run(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

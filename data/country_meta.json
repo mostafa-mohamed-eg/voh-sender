@@ -1,0 +1,1057 @@
+{
+"Afghanistan": {
+"iso2": "AF",
+"lang": "EN",
+"tz": "Asia/Kabul"
+},
+"Albania": {
+"iso2": "AL",
+"lang": "EN",
+"tz": "Europe/Tirane"
+},
+"Algeria": {
+"iso2": "DZ",
+"lang": "FR",
+"tz": "Africa/Algiers"
+},
+"Andorra": {
+"iso2": "AD",
+"lang": "EN",
+"tz": "Europe/Andorra"
+},
+"Angola": {
+"iso2": "AO",
+"lang": "PT",
+"tz": "Africa/Lagos"
+},
+"Antigua and Barbuda": {
+"iso2": "AG",
+"lang": "EN",
+"tz": "America/Puerto_Rico"
+},
+"Argentina": {
+"iso2": "AR",
+"lang": "ES",
+"tz": "America/Argentina/Buenos_Aires"
+},
+"Armenia": {
+"iso2": "AM",
+"lang": "EN",
+"tz": "Asia/Yerevan"
+},
+"Aruba": {
+"iso2": "AW",
+"lang": "NL",
+"tz": "America/Puerto_Rico"
+},
+"Australia": {
+"iso2": "AU",
+"lang": "EN",
+"tz": "Australia/Sydney"
+},
+"Austria": {
+"iso2": "AT",
+"lang": "DE",
+"tz": "Europe/Vienna"
+},
+"Azerbaijan": {
+"iso2": "AZ",
+"lang": "EN",
+"tz": "Asia/Baku"
+},
+"Bahamas": {
+"iso2": "BS",
+"lang": "EN",
+"tz": "America/Toronto"
+},
+"Bahrain": {
+"iso2": "BH",
+"lang": "EN",
+"tz": "Asia/Bahrain"
+},
+"Bangladesh": {
+"iso2": "BD",
+"lang": "EN",
+"tz": "Asia/Dhaka"
+},
+"Barbados": {
+"iso2": "BB",
+"lang": "EN",
+"tz": "America/Barbados"
+},
+"Belarus": {
+"iso2": "BY",
+"lang": "EN",
+"tz": "Europe/Minsk"
+},
+"Belgium": {
+"iso2": "BE",
+"lang": "NL",
+"tz": "Europe/Brussels"
+},
+"Belize": {
+"iso2": "BZ",
+"lang": "EN",
+"tz": "America/Belize"
+},
+"Benin": {
+"iso2": "BJ",
+"lang": "FR",
+"tz": "Africa/Lagos"
+},
+"Bermuda": {
+"iso2": "BM",
+"lang": "EN",
+"tz": "Atlantic/Bermuda"
+},
+"Bhutan": {
+"iso2": "BT",
+"lang": "EN",
+"tz": "Asia/Thimphu"
+},
+"Bolivia": {
+"iso2": "BO",
+"lang": "ES",
+"tz": "America/La_Paz"
+},
+"Bosnia and Herzegovina": {
+"iso2": "BA",
+"lang": "EN",
+"tz": "Europe/Sarajevo"
+},
+"Botswana": {
+"iso2": "BW",
+"lang": "EN",
+"tz": "Africa/Maputo"
+},
+"Brazil": {
+"iso2": "BR",
+"lang": "PT",
+"tz": "America/Sao_Paulo"
+},
+"Brunei": {
+"iso2": "BN",
+"lang": "EN",
+"tz": "Asia/Kuching"
+},
+"Bulgaria": {
+"iso2": "BG",
+"lang": "EN",
+"tz": "Europe/Sofia"
+},
+"Burkina Faso": {
+"iso2": "BF",
+"lang": "FR",
+"tz": "Africa/Abidjan"
+},
+"Burundi": {
+"iso2": "BI",
+"lang": "EN",
+"tz": "Africa/Maputo"
+},
+"Cambodia": {
+"iso2": "KH",
+"lang": "EN",
+"tz": "Asia/Phnom_Penh"
+},
+"Cameroon": {
+"iso2": "CM",
+"lang": "FR",
+"tz": "Africa/Douala"
+},
+"Canada": {
+"iso2": "CA",
+"lang": "EN",
+"tz": "America/Toronto"
+},
+"Cape Verde": {
+"iso2": "CV",
+"lang": "PT",
+"tz": "Atlantic/Cape_Verde"
+},
+"Cayman Islands": {
+"iso2": "KY",
+"lang": "EN",
+"tz": "America/Panama"
+},
+"Central African Republic": {
+"iso2": "CF",
+"lang": "EN",
+"tz": "Africa/Lagos"
+},
+"Chad": {
+"iso2": "TD",
+"lang": "EN",
+"tz": "Africa/Ndjamena"
+},
+"Chile": {
+"iso2": "CL",
+"lang": "ES",
+"tz": "America/Santiago"
+},
+"China": {
+"iso2": "CN",
+"lang": "EN",
+"tz": "Asia/Shanghai"
+},
+"Colombia": {
+"iso2": "CO",
+"lang": "ES",
+"tz": "America/Bogota"
+},
+"Comoros": {
+"iso2": "KM",
+"lang": "EN",
+"tz": "Africa/Nairobi"
+},
+"Congo": {
+"iso2": "CG",
+"lang": "FR",
+"tz": "Africa/Lagos"
+},
+"Congo (Brazzaville)": {
+"iso2": "CG",
+"lang": "FR",
+"tz": "Africa/Lagos"
+},
+"Cook Islands": {
+"iso2": "CK",
+"lang": "EN",
+"tz": "Pacific/Rarotonga"
+},
+"Costa Rica": {
+"iso2": "CR",
+"lang": "ES",
+"tz": "America/Costa_Rica"
+},
+"Croatia": {
+"iso2": "HR",
+"lang": "EN",
+"tz": "Europe/Zagreb"
+},
+"Cuba": {
+"iso2": "CU",
+"lang": "ES",
+"tz": "America/Havana"
+},
+"Curaçao": {
+"iso2": "CW",
+"lang": "NL",
+"tz": "America/Puerto_Rico"
+},
+"Cyprus": {
+"iso2": "CY",
+"lang": "EN",
+"tz": "Asia/Nicosia"
+},
+"Czechia": {
+"iso2": "CZ",
+"lang": "EN",
+"tz": "Europe/Prague"
+},
+"Côte d'Ivoire": {
+"iso2": "CI",
+"lang": "FR",
+"tz": "Africa/Abidjan"
+},
+"DR Congo": {
+"iso2": "CD",
+"lang": "FR",
+"tz": "Africa/Maputo"
+},
+"Denmark": {
+"iso2": "DK",
+"lang": "EN",
+"tz": "Europe/Copenhagen"
+},
+"Djibouti": {
+"iso2": "DJ",
+"lang": "EN",
+"tz": "Africa/Nairobi"
+},
+"Dominica": {
+"iso2": "DM",
+"lang": "EN",
+"tz": "America/Puerto_Rico"
+},
+"Dominican Republic": {
+"iso2": "DO",
+"lang": "ES",
+"tz": "America/Santo_Domingo"
+},
+"Ecuador": {
+"iso2": "EC",
+"lang": "ES",
+"tz": "America/Guayaquil"
+},
+"Egypt": {
+"iso2": "EG",
+"lang": "EN",
+"tz": "Africa/Cairo"
+},
+"El Salvador": {
+"iso2": "SV",
+"lang": "ES",
+"tz": "America/El_Salvador"
+},
+"Equatorial Guinea": {
+"iso2": "GQ",
+"lang": "ES",
+"tz": "Africa/Lagos"
+},
+"Eritrea": {
+"iso2": "ER",
+"lang": "EN",
+"tz": "Africa/Nairobi"
+},
+"Estonia": {
+"iso2": "EE",
+"lang": "EN",
+"tz": "Europe/Tallinn"
+},
+"Eswatini": {
+"iso2": "SZ",
+"lang": "EN",
+"tz": "Africa/Johannesburg"
+},
+"Ethiopia": {
+"iso2": "ET",
+"lang": "EN",
+"tz": "Africa/Addis_Ababa"
+},
+"Fiji": {
+"iso2": "FJ",
+"lang": "EN",
+"tz": "Pacific/Fiji"
+},
+"Finland": {
+"iso2": "FI",
+"lang": "EN",
+"tz": "Europe/Helsinki"
+},
+"France": {
+"iso2": "FR",
+"lang": "FR",
+"tz": "Europe/Paris"
+},
+"French Polynesia": {
+"iso2": "PF",
+"lang": "EN",
+"tz": "Pacific/Tahiti"
+},
+"Gabon": {
+"iso2": "GA",
+"lang": "FR",
+"tz": "Africa/Lagos"
+},
+"Gambia": {
+"iso2": "GM",
+"lang": "EN",
+"tz": "Africa/Abidjan"
+},
+"Georgia": {
+"iso2": "GE",
+"lang": "EN",
+"tz": "Asia/Tbilisi"
+},
+"Germany": {
+"iso2": "DE",
+"lang": "DE",
+"tz": "Europe/Berlin"
+},
+"Ghana": {
+"iso2": "GH",
+"lang": "EN",
+"tz": "Africa/Accra"
+},
+"Gibraltar": {
+"iso2": "GI",
+"lang": "EN",
+"tz": "Europe/Gibraltar"
+},
+"Greece": {
+"iso2": "GR",
+"lang": "EN",
+"tz": "Europe/Athens"
+},
+"Grenada": {
+"iso2": "GD",
+"lang": "EN",
+"tz": "America/Puerto_Rico"
+},
+"Guam": {
+"iso2": "GU",
+"lang": "EN",
+"tz": "Pacific/Guam"
+},
+"Guatemala": {
+"iso2": "GT",
+"lang": "ES",
+"tz": "America/Guatemala"
+},
+"Guinea": {
+"iso2": "GN",
+"lang": "EN",
+"tz": "Africa/Abidjan"
+},
+"Guinea-Bissau": {
+"iso2": "GW",
+"lang": "PT",
+"tz": "Africa/Bissau"
+},
+"Guyana": {
+"iso2": "GY",
+"lang": "EN",
+"tz": "America/Guyana"
+},
+"Haiti": {
+"iso2": "HT",
+"lang": "FR",
+"tz": "America/Port-au-Prince"
+},
+"Honduras": {
+"iso2": "HN",
+"lang": "ES",
+"tz": "America/Tegucigalpa"
+},
+"Hong Kong": {
+"iso2": "HK",
+"lang": "EN",
+"tz": "Asia/Hong_Kong"
+},
+"Hungary": {
+"iso2": "HU",
+"lang": "EN",
+"tz": "Europe/Budapest"
+},
+"Iceland": {
+"iso2": "IS",
+"lang": "EN",
+"tz": "Atlantic/Reykjavik"
+},
+"India": {
+"iso2": "IN",
+"lang": "EN",
+"tz": "Asia/Kolkata"
+},
+"Indonesia": {
+"iso2": "ID",
+"lang": "EN",
+"tz": "Asia/Jakarta"
+},
+"Iran": {
+"iso2": "IR",
+"lang": "EN",
+"tz": "Asia/Tehran"
+},
+"Iraq": {
+"iso2": "IQ",
+"lang": "EN",
+"tz": "Asia/Baghdad"
+},
+"Ireland": {
+"iso2": "IE",
+"lang": "EN",
+"tz": "Europe/Dublin"
+},
+"Israel": {
+"iso2": "IL",
+"lang": "EN",
+"tz": "Asia/Jerusalem"
+},
+"Italy": {
+"iso2": "IT",
+"lang": "IT",
+"tz": "Europe/Rome"
+},
+"Jamaica": {
+"iso2": "JM",
+"lang": "EN",
+"tz": "America/Jamaica"
+},
+"Japan": {
+"iso2": "JP",
+"lang": "EN",
+"tz": "Asia/Tokyo"
+},
+"Jordan": {
+"iso2": "JO",
+"lang": "EN",
+"tz": "Asia/Amman"
+},
+"Kazakhstan": {
+"iso2": "KZ",
+"lang": "EN",
+"tz": "Asia/Almaty"
+},
+"Kenya": {
+"iso2": "KE",
+"lang": "EN",
+"tz": "Africa/Nairobi"
+},
+"Kiribati": {
+"iso2": "KI",
+"lang": "EN",
+"tz": "Pacific/Tarawa"
+},
+"Korea": {
+"iso2": "KR",
+"lang": "EN",
+"tz": "Asia/Seoul"
+},
+"Kosovo": {
+"iso2": "XK",
+"lang": "EN",
+"tz": "Europe/Belgrade"
+},
+"Kuwait": {
+"iso2": "KW",
+"lang": "EN",
+"tz": "Asia/Kuwait"
+},
+"Kyrgyzstan": {
+"iso2": "KG",
+"lang": "EN",
+"tz": "Asia/Bishkek"
+},
+"Laos": {
+"iso2": "LA",
+"lang": "EN",
+"tz": "Asia/Vientiane"
+},
+"Latvia": {
+"iso2": "LV",
+"lang": "EN",
+"tz": "Europe/Riga"
+},
+"Lebanon": {
+"iso2": "LB",
+"lang": "EN",
+"tz": "Asia/Beirut"
+},
+"Lesotho": {
+"iso2": "LS",
+"lang": "EN",
+"tz": "Africa/Johannesburg"
+},
+"Liberia": {
+"iso2": "LR",
+"lang": "EN",
+"tz": "Africa/Monrovia"
+},
+"Libya": {
+"iso2": "LY",
+"lang": "EN",
+"tz": "Africa/Tripoli"
+},
+"Liechtenstein": {
+"iso2": "LI",
+"lang": "DE",
+"tz": "Europe/Zurich"
+},
+"Lithuania": {
+"iso2": "LT",
+"lang": "EN",
+"tz": "Europe/Vilnius"
+},
+"Luxembourg": {
+"iso2": "LU",
+"lang": "FR",
+"tz": "Europe/Luxembourg"
+},
+"Macau": {
+"iso2": "MO",
+"lang": "EN",
+"tz": "Asia/Macau"
+},
+"Madagascar": {
+"iso2": "MG",
+"lang": "FR",
+"tz": "Africa/Nairobi"
+},
+"Malawi": {
+"iso2": "MW",
+"lang": "EN",
+"tz": "Africa/Maputo"
+},
+"Malaysia": {
+"iso2": "MY",
+"lang": "EN",
+"tz": "Asia/Kuala_Lumpur"
+},
+"Maldives": {
+"iso2": "MV",
+"lang": "EN",
+"tz": "Indian/Maldives"
+},
+"Mali": {
+"iso2": "ML",
+"lang": "FR",
+"tz": "Africa/Abidjan"
+},
+"Malta": {
+"iso2": "MT",
+"lang": "EN",
+"tz": "Europe/Malta"
+},
+"Marshall Islands": {
+"iso2": "MH",
+"lang": "EN",
+"tz": "Pacific/Tarawa"
+},
+"Mauritania": {
+"iso2": "MR",
+"lang": "EN",
+"tz": "Africa/Abidjan"
+},
+"Mauritius": {
+"iso2": "MU",
+"lang": "EN",
+"tz": "Indian/Mauritius"
+},
+"Mexico": {
+"iso2": "MX",
+"lang": "ES",
+"tz": "America/Mexico_City"
+},
+"Moldova": {
+"iso2": "MD",
+"lang": "EN",
+"tz": "Europe/Chisinau"
+},
+"Monaco": {
+"iso2": "MC",
+"lang": "FR",
+"tz": "Europe/Paris"
+},
+"Mongolia": {
+"iso2": "MN",
+"lang": "EN",
+"tz": "Asia/Ulaanbaatar"
+},
+"Montenegro": {
+"iso2": "ME",
+"lang": "EN",
+"tz": "Europe/Belgrade"
+},
+"Morocco": {
+"iso2": "MA",
+"lang": "FR",
+"tz": "Africa/Casablanca"
+},
+"Mozambique": {
+"iso2": "MZ",
+"lang": "PT",
+"tz": "Africa/Maputo"
+},
+"Myanmar": {
+"iso2": "MM",
+"lang": "EN",
+"tz": "Asia/Yangon"
+},
+"Namibia": {
+"iso2": "NA",
+"lang": "EN",
+"tz": "Africa/Windhoek"
+},
+"Nauru": {
+"iso2": "NR",
+"lang": "EN",
+"tz": "Pacific/Nauru"
+},
+"Nepal": {
+"iso2": "NP",
+"lang": "EN",
+"tz": "Asia/Kathmandu"
+},
+"Netherlands": {
+"iso2": "NL",
+"lang": "NL",
+"tz": "Europe/Amsterdam"
+},
+"New Caledonia": {
+"iso2": "NC",
+"lang": "EN",
+"tz": "Pacific/Noumea"
+},
+"New Zealand": {
+"iso2": "NZ",
+"lang": "EN",
+"tz": "Pacific/Auckland"
+},
+"Nicaragua": {
+"iso2": "NI",
+"lang": "ES",
+"tz": "America/Managua"
+},
+"Niger": {
+"iso2": "NE",
+"lang": "FR",
+"tz": "Africa/Lagos"
+},
+"Nigeria": {
+"iso2": "NG",
+"lang": "EN",
+"tz": "Africa/Lagos"
+},
+"North Macedonia": {
+"iso2": "MK",
+"lang": "EN",
+"tz": "Europe/Skopje"
+},
+"Northern Cyprus": {
+"iso2": "CY",
+"lang": "EN",
+"tz": "Asia/Nicosia"
+},
+"Norway": {
+"iso2": "NO",
+"lang": "EN",
+"tz": "Europe/Oslo"
+},
+"Oman": {
+"iso2": "OM",
+"lang": "EN",
+"tz": "Asia/Muscat"
+},
+"Other / unassigned": {
+"iso2": null,
+"lang": "EN",
+"tz": null
+},
+"Pakistan": {
+"iso2": "PK",
+"lang": "EN",
+"tz": "Asia/Karachi"
+},
+"Palau": {
+"iso2": "PW",
+"lang": "EN",
+"tz": "Pacific/Palau"
+},
+"Palestine": {
+"iso2": "PS",
+"lang": "EN",
+"tz": "Asia/Gaza"
+},
+"Panama": {
+"iso2": "PA",
+"lang": "ES",
+"tz": "America/Panama"
+},
+"Papua New Guinea": {
+"iso2": "PG",
+"lang": "EN",
+"tz": "Pacific/Port_Moresby"
+},
+"Paraguay": {
+"iso2": "PY",
+"lang": "ES",
+"tz": "America/Asuncion"
+},
+"Peru": {
+"iso2": "PE",
+"lang": "ES",
+"tz": "America/Lima"
+},
+"Philippines": {
+"iso2": "PH",
+"lang": "EN",
+"tz": "Asia/Manila"
+},
+"Poland": {
+"iso2": "PL",
+"lang": "PL",
+"tz": "Europe/Warsaw"
+},
+"Portugal": {
+"iso2": "PT",
+"lang": "PT",
+"tz": "Europe/Lisbon"
+},
+"Puerto Rico": {
+"iso2": "PR",
+"lang": "ES",
+"tz": "America/Puerto_Rico"
+},
+"Qatar": {
+"iso2": "QA",
+"lang": "EN",
+"tz": "Asia/Qatar"
+},
+"Reunion": {
+"iso2": "RE",
+"lang": "EN",
+"tz": "Asia/Dubai"
+},
+"Romania": {
+"iso2": "RO",
+"lang": "EN",
+"tz": "Europe/Bucharest"
+},
+"Russia": {
+"iso2": "RU",
+"lang": "EN",
+"tz": "Europe/Moscow"
+},
+"Rwanda": {
+"iso2": "RW",
+"lang": "EN",
+"tz": "Africa/Maputo"
+},
+"Saint Kitts and Nevis": {
+"iso2": "KN",
+"lang": "EN",
+"tz": "America/Puerto_Rico"
+},
+"Saint Lucia": {
+"iso2": "LC",
+"lang": "EN",
+"tz": "America/Puerto_Rico"
+},
+"Saint Vincent and the Grenadines": {
+"iso2": "VC",
+"lang": "EN",
+"tz": "America/Puerto_Rico"
+},
+"Samoa": {
+"iso2": "WS",
+"lang": "EN",
+"tz": "Pacific/Apia"
+},
+"San Marino": {
+"iso2": "SM",
+"lang": "IT",
+"tz": "Europe/Rome"
+},
+"Sao Tome and Principe": {
+"iso2": "ST",
+"lang": "PT",
+"tz": "Africa/Sao_Tome"
+},
+"Saudi Arabia": {
+"iso2": "SA",
+"lang": "EN",
+"tz": "Asia/Riyadh"
+},
+"Senegal": {
+"iso2": "SN",
+"lang": "FR",
+"tz": "Africa/Dakar"
+},
+"Serbia": {
+"iso2": "RS",
+"lang": "EN",
+"tz": "Europe/Belgrade"
+},
+"Seychelles": {
+"iso2": "SC",
+"lang": "EN",
+"tz": "Asia/Dubai"
+},
+"Sierra Leone": {
+"iso2": "SL",
+"lang": "EN",
+"tz": "Africa/Abidjan"
+},
+"Singapore": {
+"iso2": "SG",
+"lang": "EN",
+"tz": "Asia/Singapore"
+},
+"Slovakia": {
+"iso2": "SK",
+"lang": "EN",
+"tz": "Europe/Bratislava"
+},
+"Slovenia": {
+"iso2": "SI",
+"lang": "EN",
+"tz": "Europe/Ljubljana"
+},
+"Solomon Islands": {
+"iso2": "SB",
+"lang": "EN",
+"tz": "Pacific/Guadalcanal"
+},
+"Somalia": {
+"iso2": "SO",
+"lang": "EN",
+"tz": "Africa/Nairobi"
+},
+"South Africa": {
+"iso2": "ZA",
+"lang": "EN",
+"tz": "Africa/Johannesburg"
+},
+"South Korea": {
+"iso2": "KR",
+"lang": "EN",
+"tz": "Asia/Seoul"
+},
+"South Sudan": {
+"iso2": "SS",
+"lang": "EN",
+"tz": "Africa/Juba"
+},
+"Spain": {
+"iso2": "ES",
+"lang": "ES",
+"tz": "Europe/Madrid"
+},
+"Sri Lanka": {
+"iso2": "LK",
+"lang": "EN",
+"tz": "Asia/Colombo"
+},
+"Sudan": {
+"iso2": "SD",
+"lang": "EN",
+"tz": "Africa/Khartoum"
+},
+"Suriname": {
+"iso2": "SR",
+"lang": "NL",
+"tz": "America/Paramaribo"
+},
+"Sweden": {
+"iso2": "SE",
+"lang": "EN",
+"tz": "Europe/Stockholm"
+},
+"Switzerland": {
+"iso2": "CH",
+"lang": "DE",
+"tz": "Europe/Zurich"
+},
+"Syria": {
+"iso2": "SY",
+"lang": "EN",
+"tz": "Asia/Damascus"
+},
+"Tahiti": {
+"iso2": "PF",
+"lang": "EN",
+"tz": "Pacific/Tahiti"
+},
+"Taiwan": {
+"iso2": "TW",
+"lang": "EN",
+"tz": "Asia/Taipei"
+},
+"Tajikistan": {
+"iso2": "TJ",
+"lang": "EN",
+"tz": "Asia/Dushanbe"
+},
+"Tanzania": {
+"iso2": "TZ",
+"lang": "EN",
+"tz": "Africa/Dar_es_Salaam"
+},
+"Thailand": {
+"iso2": "TH",
+"lang": "EN",
+"tz": "Asia/Bangkok"
+},
+"Timor-Leste": {
+"iso2": "TL",
+"lang": "PT",
+"tz": "Asia/Dili"
+},
+"Togo": {
+"iso2": "TG",
+"lang": "FR",
+"tz": "Africa/Abidjan"
+},
+"Tonga": {
+"iso2": "TO",
+"lang": "EN",
+"tz": "Pacific/Tongatapu"
+},
+"Trinidad and Tobago": {
+"iso2": "TT",
+"lang": "EN",
+"tz": "America/Puerto_Rico"
+},
+"Tunisia": {
+"iso2": "TN",
+"lang": "FR",
+"tz": "Africa/Tunis"
+},
+"Turkey": {
+"iso2": "TR",
+"lang": "TR",
+"tz": "Europe/Istanbul"
+},
+"Turkmenistan": {
+"iso2": "TM",
+"lang": "EN",
+"tz": "Asia/Ashgabat"
+},
+"Uganda": {
+"iso2": "UG",
+"lang": "EN",
+"tz": "Africa/Kampala"
+},
+"Ukraine": {
+"iso2": "UA",
+"lang": "EN",
+"tz": "Europe/Kyiv"
+},
+"United Arab Emirates": {
+"iso2": "AE",
+"lang": "EN",
+"tz": "Asia/Dubai"
+},
+"United Kingdom": {
+"iso2": "GB",
+"lang": "EN",
+"tz": "Europe/London"
+},
+"United States": {
+"iso2": "US",
+"lang": "EN",
+"tz": "America/New_York"
+},
+"Uruguay": {
+"iso2": "UY",
+"lang": "ES",
+"tz": "America/Montevideo"
+},
+"Uzbekistan": {
+"iso2": "UZ",
+"lang": "EN",
+"tz": "Asia/Tashkent"
+},
+"Vanuatu": {
+"iso2": "VU",
+"lang": "EN",
+"tz": "Pacific/Efate"
+},
+"Venezuela": {
+"iso2": "VE",
+"lang": "ES",
+"tz": "America/Caracas"
+},
+"Vietnam": {
+"iso2": "VN",
+"lang": "EN",
+"tz": "Asia/Ho_Chi_Minh"
+},
+"Yemen": {
+"iso2": "YE",
+"lang": "EN",
+"tz": "Asia/Aden"
+},
+"Zambia": {
+"iso2": "ZM",
+"lang": "EN",
+"tz": "Africa/Maputo"
+},
+"Zimbabwe": {
+"iso2": "ZW",
+"lang": "EN",
+"tz": "Africa/Maputo"
+}
+}
