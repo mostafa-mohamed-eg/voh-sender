@@ -1,0 +1,14 @@
+name: beat
+
+# Diagnostic only: proves whether GitHub's cron scheduler fires for this repository.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  beat:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Beat
+        run: echo "beat at $(date -u +%FT%TZ)"
