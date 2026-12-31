@@ -224,6 +224,13 @@ class Snapshot:
     def history(self):
         return self._json("history.json").get("values", [])
 
+    def column(self, tab, col, limit=4000):
+        vals = self._json("history.json").get("values", [])
+        return [[r[0]] if r else [""] for r in vals[:limit]]
+
+    def _get(self, rng):
+        return self._json("history.json").get("values", [])
+
     def replies(self):
         return replies_from_rows(self._json("replies.json").get("values", []))
 
@@ -689,6 +696,27 @@ def imap_has_reply(mailbox, password, domain, since_days=45):
 # --------------------------------------------------------------------------- main cycle
 
 
+def sends_today_by_mailbox(src, now):
+    """How many messages each mailbox already sent today (Cairo date), from Send History."""
+    today = now.astimezone(ZoneInfo(USER_TZ)).date().isoformat()
+    counts = {}
+    try:
+        col = src.column(TAB_HISTORY, "A", 6000)
+        last = max((i + 1 for i, r in enumerate(col) if r and str(r[0]).strip()), default=1)
+        start = max(2, last - 299)
+        rows = src._get(f"{TAB_HISTORY}!A{start}:J{last}")
+        for r in rows:
+            cell = lambda i: (str(r[i]).strip() if i < len(r) and r[i] is not None else "")
+            if cell(0) != today:
+                continue
+            mb = cell(6).split("@")[0].lower()
+            if mb:
+                counts[mb] = counts.get(mb, 0) + 1
+    except Exception as e:
+        print(f"  ! could not count today's sends: {e}")
+    return counts
+
+
 def replies_from_rows(rows):
     """(domains that replied, addresses that replied) from the Replies tab."""
     doms, addrs = set(), set()
@@ -969,8 +997,11 @@ def run(args):
         except Exception as e:
             print(f"  ! reply scan failed: {e}")
 
-    want = args.limit or (n_new if is_new_slot else 0)
-    slots = list(MAILBOXES_NEW)[:want]
+    sent_today_mb = sends_today_by_mailbox(src, now) if args.live else {}
+    report["sent_today"] = sent_today_mb
+    slots = [mb for mb in MAILBOXES_NEW if sent_today_mb.get(mb, 0) < MAX_PER_MAILBOX]
+    want = args.limit or (len(slots) if is_new_slot else 0)
+    report["slots_left"] = slots
     fu_want = FU_PER_RUN
     candidates = []
     windows = []
@@ -1033,7 +1064,8 @@ def run(args):
     for f in due[:fu_want]:
         sends.append({"kind": "followup", **f, "country": None})
     hist_due = []
-    if FU_FROM_HISTORY and len(sends) < fu_want and run_index % FU_SLOT_EVERY == 0:
+    if (FU_FROM_HISTORY and len(sends) < fu_want and run_index % FU_SLOT_EVERY == 0
+            and sent_today_mb.get(FOLLOWUP_MAILBOX, 0) < MAX_PER_MAILBOX):
         hist_due, sent_today = history_candidates(src, sel, now)
         report["followups_today"] = sent_today
         report["history_followups_due"] = len(hist_due)
