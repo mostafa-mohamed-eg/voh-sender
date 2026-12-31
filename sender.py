@@ -70,14 +70,14 @@ IMAP_HOST = os.getenv("IMAP_HOST", "imap.hostinger.com")
 BIZ_START = int(os.getenv("BIZ_START", "8"))
 BIZ_END = int(os.getenv("BIZ_END", "14"))          # send only when local hour < BIZ_END
 EMAILS_PER_RUN = int(os.getenv("EMAILS_PER_RUN", "1"))
-MAX_PER_MAILBOX = int(os.getenv("MAX_PER_MAILBOX", "96"))
+MAX_PER_MAILBOX = int(os.getenv("MAX_PER_MAILBOX", "90"))
 SCAN_ROWS = int(os.getenv("SCAN_ROWS", "3000"))
-MAX_WINDOWS = int(os.getenv("MAX_WINDOWS", "3"))
+MAX_WINDOWS = int(os.getenv("MAX_WINDOWS", "8"))
 FU_DAYS = int(os.getenv("FU_DAYS", "7"))
 FU_PER_RUN = int(os.getenv("FU_PER_RUN", "1"))
 FU_MAX = int(os.getenv("FU_MAX", "2"))
 FU_PER_DAY = int(os.getenv("FU_PER_DAY", "96"))
-FU_SLOT_EVERY = int(os.getenv("FU_SLOT_EVERY", "3"))
+FU_SLOT_EVERY = int(os.getenv("FU_SLOT_EVERY", "2"))
 FU_FROM_HISTORY = os.getenv("FU_FROM_HISTORY", "1") == "1"
 USER_TZ = os.getenv("USER_TZ", "Africa/Cairo")
 RUN_MINUTES = int(os.getenv("RUN_MINUTES", "5"))
@@ -939,8 +939,8 @@ def run(args):
     runs_per_day = (24 * 60) // RUN_MINUTES
     n_new = max(len(MAILBOXES_NEW), 1)
     # how many runs of the day may send a first email, so that each mailbox stays under the cap
-    new_slots = (MAX_PER_MAILBOX * n_new) // max(EMAILS_PER_RUN, 1)
-    new_slots = min(new_slots, runs_per_day)
+    # one slot = one email from EACH mailbox in the rotation, so slots == per-mailbox daily cap
+    new_slots = min(MAX_PER_MAILBOX, runs_per_day)
     run_index = int(now.timestamp() // (RUN_MINUTES * 60)) % runs_per_day
     # Bresenham spread: this run is a "first email" slot when the slot counter ticks over
     slot_now = (run_index * new_slots) // runs_per_day
@@ -969,7 +969,8 @@ def run(args):
         except Exception as e:
             print(f"  ! reply scan failed: {e}")
 
-    want = args.limit or (EMAILS_PER_RUN if is_new_slot else 0)
+    want = args.limit or (n_new if is_new_slot else 0)
+    slots = list(MAILBOXES_NEW)[:want]
     fu_want = FU_PER_RUN
     candidates = []
     windows = []
@@ -1038,12 +1039,18 @@ def run(args):
         report["history_followups_due"] = len(hist_due)
         for h in hist_due[:fu_want - len(sends)]:
             sends.append(h)
+    used_domains = set()
     for row_no, r in candidates:
-        if len([x for x in sends if x["kind"] == "first"]) >= want:
+        firsts = [x for x in sends if x["kind"] == "first"]
+        if len(firsts) >= want or len(firsts) >= len(slots):
             break
+        dom = norm_domain(str(r[3])) or norm_domain(str(r[2]).split("@")[-1])
+        if dom in used_domains:
+            continue
+        used_domains.add(dom)
         sends.append({"kind": "first", "row": row_no, "company": str(r[0]).strip(),
                       "email": str(r[2]).strip(), "site": str(r[3]).strip(),
-                      "country": str(r[1]).strip()})
+                      "country": str(r[1]).strip(), "mailbox": slots[len(firsts)]})
 
     if not sends:
         print(json.dumps({**report, "status": "nothing to send this run"}, ensure_ascii=False, indent=1))
@@ -1051,7 +1058,7 @@ def run(args):
 
     outputs = []
     for s in sends:
-        mb = FOLLOWUP_MAILBOX if s["kind"] == "followup" else mailbox
+        mb = s.get("mailbox") or (FOLLOWUP_MAILBOX if s["kind"] == "followup" else mailbox)
         addr = f"{mb}@{MAIL_DOMAIN}"
         lang = sel.language(s.get("country") or "")
         seed = s["email"].lower()

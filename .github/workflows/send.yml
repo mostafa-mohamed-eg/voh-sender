@@ -48,11 +48,12 @@ jobs:
           PASS_INFO: ${{ secrets.PASS_INFO }}
           SENDER_LIVE: ${{ vars.SENDER_LIVE }}
           ROTATION: "sales,export"
-          MAX_PER_MAILBOX: "96"
+          MAX_PER_MAILBOX: "90"
           EMAILS_PER_RUN: "1"
+          MAX_WINDOWS: "8"
           FU_FROM_HISTORY: "1"
           FU_PER_DAY: "96"
-          FU_SLOT_EVERY: "3"
+          FU_SLOT_EVERY: "2"
           FU_MAX: "2"
           REPLY_SCAN: "1"
           REPLY_EVERY_HOURS: "2"
