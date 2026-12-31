@@ -972,11 +972,11 @@ def run(args):
     new_slots = min(MAX_PER_MAILBOX, runs_per_day)
     run_index = int(now.timestamp() // (RUN_MINUTES * 60)) % runs_per_day
     # Bresenham spread: this run is a "first email" slot when the slot counter ticks over
-    slot_now = (run_index * new_slots) // runs_per_day
-    slot_next = ((run_index + 1) * new_slots) // runs_per_day
-    is_new_slot = slot_next > slot_now
-    new_index = slot_now
-    # follow-ups ride the same slots, so info@ also sends exactly MAX_PER_MAILBOX times a day
+    # strict rotation: sales -> export -> info -> sales ... one email per cycle
+    rotation = list(MAILBOXES_NEW) + [FOLLOWUP_MAILBOX]
+    turn = rotation[run_index % len(rotation)]
+    is_new_slot = True
+    new_index = run_index
     mailbox = MAILBOXES_NEW[new_index % n_new] if not args.test_mailbox else args.test_mailbox
 
     total = src.total_rows()
@@ -1001,8 +1001,10 @@ def run(args):
 
     sent_today_mb = sends_today_by_mailbox(src, now) if args.live else {}
     report["sent_today"] = sent_today_mb
-    slots = [mb for mb in MAILBOXES_NEW if sent_today_mb.get(mb, 0) < MAX_PER_MAILBOX]
-    want = args.limit or (len(slots) if is_new_slot else 0)
+    slots = ([turn] if (turn != FOLLOWUP_MAILBOX and sent_today_mb.get(turn, 0) < MAX_PER_MAILBOX)
+             else [])
+    want = args.limit or (1 if slots else 0)
+    report["turn"] = turn
     report["slots_left"] = slots
     fu_want = FU_PER_RUN
     candidates = []
@@ -1066,7 +1068,7 @@ def run(args):
     for f in due[:fu_want]:
         sends.append({"kind": "followup", **f, "country": None})
     hist_due = []
-    if (FU_FROM_HISTORY and len(sends) < fu_want and is_new_slot
+    if (FU_FROM_HISTORY and turn == FOLLOWUP_MAILBOX and len(sends) < fu_want
             and sent_today_mb.get(FOLLOWUP_MAILBOX, 0) < MAX_PER_MAILBOX):
         hist_due, sent_today = history_candidates(src, sel, now)
         report["followups_today"] = sent_today
