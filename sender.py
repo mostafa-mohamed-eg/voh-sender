@@ -790,6 +790,7 @@ def thread_of(note):
 
 REPLY_DAYS = int(os.getenv("REPLY_DAYS", "10"))
 REPLY_SCAN = os.getenv("REPLY_SCAN", "1") == "1"
+REPLY_EVERY_HOURS = float(os.getenv("REPLY_EVERY_HOURS", "2"))
 AUTO_REPLY_HINTS = ("out of office", "auto-reply", "automatic reply", "autoreply",
                     "automatic answer", "abwesenheit", "ausência", "ausencia",
                     "réponse automatique", "risposta automatica", "resposta automática",
@@ -934,12 +935,6 @@ def run(args):
     sel = Selector(src, lib, country_meta)
 
     replies_new = []
-    if args.live and REPLY_SCAN and not args.test_to:
-        try:
-            replies_new = scan_replies(src, now)
-            record_replies(src, replies_new, now)
-        except Exception as e:
-            print(f"  ! reply scan failed: {e}")
 
     runs_per_day = (24 * 60) // RUN_MINUTES
     n_new = max(len(MAILBOXES_NEW), 1)
@@ -961,6 +956,18 @@ def run(args):
               "total_rows": total, "new_slot": is_new_slot, "sent": [], "skipped_windows": 0,
               "daily_plan": {"runs_per_day": runs_per_day, "first_email_slots": new_slots,
                              "per_mailbox_cap": MAX_PER_MAILBOX, "mailboxes_for_new": MAILBOXES_NEW}}
+
+    # reply scan runs every REPLY_EVERY_HOURS, not every cycle
+    scan_every = max(1, int(round(REPLY_EVERY_HOURS * 60 / RUN_MINUTES)))
+    if args.live and REPLY_SCAN and not args.test_to and run_index % scan_every == 0:
+        try:
+            replies_new = scan_replies(src, now)
+            record_replies(src, replies_new, now)
+            report["new_replies"] = [{"company": x["company"], "email": x["email"],
+                                      "mailbox": x["mailbox"], "subject": x["subject"],
+                                      "auto": x["auto"]} for x in replies_new]
+        except Exception as e:
+            print(f"  ! reply scan failed: {e}")
 
     want = args.limit or (EMAILS_PER_RUN if is_new_slot else 0)
     fu_want = FU_PER_RUN

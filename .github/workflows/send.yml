@@ -54,6 +54,9 @@ jobs:
           FU_PER_DAY: "96"
           FU_SLOT_EVERY: "3"
           FU_MAX: "2"
+          REPLY_SCAN: "1"
+          REPLY_EVERY_HOURS: "2"
+          REPLY_DAYS: "10"
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" = "test" ]; then
             echo "TEST mode: one real email, only to the owner's own inbox, no sheet writes"
