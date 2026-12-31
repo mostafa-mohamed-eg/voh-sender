@@ -277,7 +277,7 @@ class Sheets:
 
     def prospects_window(self, start_row, rows):
         import requests
-        tab = self._quote(TAB_PROSPECTS)
+        tab = TAB_PROSPECTS
         out, row = [], start_row
         end = start_row + rows - 1
         step = 300
@@ -290,15 +290,15 @@ class Sheets:
         return out
 
     def column(self, tab, col, limit=4000):
-        vals = self._get(f"{self._quote(tab)}!{col}1:{col}{limit}")
+        vals = self._get(f"{tab}!{col}1:{col}{limit}")
         return vals
 
     def contacted(self):
-        vals = self._get(f"{self._quote(TAB_CONTACTED)}!A1:A6000")
+        vals = self._get(f"{TAB_CONTACTED}!A1:A6000")
         return {norm_domain(str(r[0])) for r in vals[1:] if r and r[0]}
 
     def ops(self):
-        vals = self._get(f"{self._quote(TAB_OPS)}!A1:B600")
+        vals = self._get(f"{TAB_OPS}!A1:B600")
         dnr, dnc = set(), set()
         for r in vals[1:]:
             if not r or len(r) < 2:
@@ -311,15 +311,15 @@ class Sheets:
         return dnr, dnc
 
     def blocked(self):
-        vals = self._get(f"{self._quote(TAB_BLOCKED)}!A1:A4000")
+        vals = self._get(f"{TAB_BLOCKED}!A1:A4000")
         return {norm_domain(str(r[0])) for r in vals[1:] if r and r[0]}
 
     def followups(self):
-        vals = self._get(f"{self._quote(TAB_FOLLOWUPS)}!A1:H6000")
+        vals = self._get(f"{TAB_FOLLOWUPS}!A1:H6000")
         return [(i + 1, r) for i, r in enumerate(vals)]
 
     def total_rows(self):
-        vals = self._get(f"{self._quote(TAB_COVERAGE)}!A1:C300")
+        vals = self._get(f"{TAB_COVERAGE}!A1:C300")
         for r in vals:
             if r and str(r[0]).strip().upper() == "TOTAL" and len(r) > 1:
                 try:
