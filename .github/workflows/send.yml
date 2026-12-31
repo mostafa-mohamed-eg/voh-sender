@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "dry-run or live"
+        description: "dry-run, test (to the owner's own inbox) or live"
         default: "dry-run"
         type: choice
-        options: [dry-run, live]
+        options: [dry-run, test, live]
 
 concurrency:
   group: voh-sender          # never let two cycles overlap
@@ -51,7 +51,10 @@ jobs:
           MAX_PER_MAILBOX: "96"
           EMAILS_PER_RUN: "1"
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" = "live" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" = "test" ]; then
+            echo "TEST mode: one real email, only to the owner's own inbox, no sheet writes"
+            python sender.py --live --test-to d.m.mohamed1997@gmail.com --test-mailbox sales --limit 1
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" = "live" ]; then
             python sender.py --live
           elif [ "$SENDER_LIVE" = "1" ]; then
             python sender.py --live
