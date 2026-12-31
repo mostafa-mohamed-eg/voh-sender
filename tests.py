@@ -119,7 +119,8 @@ check("sent folder ignores drafts",
 # --- send note (Send History proof line)
 check("note keeps queue id", S.send_note("MAIL 250 ok | RCPT 250 ok | DATA 250 2.0.0 Ok: queued as 4XyZ9", {"ok": True, "folder": "INBOX.Sent", "verified": True}), "queued:4XyZ9 · copy:INBOX.Sent")
 check("note flags failed copy", S.send_note("DATA 250 Ok: queued as ABC", {"ok": False, "error": "nope"})[:24], "queued:ABC · copy:FAILED")
-check("note without queue id", S.send_note("DATA 250 accepted", None), "accepted")
+check("note without queue id", S.send_note("MAIL 250 ok | RCPT 250 ok | DATA 250 Ok: message accepted", None), "server:DATA 250 Ok: message accepted")
+check("note with no response", S.send_note("", None), "accepted")
 
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

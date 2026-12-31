@@ -804,7 +804,11 @@ def run(args):
 def send_note(smtp_resp, sent_copy):
     """Short, readable proof for the Send History row: the server's queue id and where the copy went."""
     q = re.search(r"queued as ([A-Za-z0-9._-]+)", smtp_resp or "", re.I)
-    parts = [f"queued:{q.group(1)}" if q else "accepted"]
+    if q:
+        parts = [f"queued:{q.group(1)}"]
+    else:
+        tail = (smtp_resp or "").split("|")[-1].strip()
+        parts = [f"server:{tail[:50]}" if tail else "accepted"]
     if sent_copy:
         if sent_copy.get("ok"):
             parts.append(f"copy:{sent_copy.get('folder')}" +
