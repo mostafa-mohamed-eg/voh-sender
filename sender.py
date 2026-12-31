@@ -227,6 +227,9 @@ class Snapshot:
     def replies(self):
         return replies_from_rows(self._json("replies.json").get("values", []))
 
+    def replies_raw(self):
+        return self._json("replies.json").get("values", [])
+
     def bounces(self):
         return bounces_from_rows(self._json("bounces.json").get("values", []))
 
@@ -339,6 +342,9 @@ class Sheets:
 
     def replies(self):
         return replies_from_rows(self._get(f"{TAB_REPLIES}!A1:F2000"))
+
+    def replies_raw(self):
+        return self._get(f"{TAB_REPLIES}!A1:L4000")
 
     def bounces(self):
         return bounces_from_rows(self._get(f"{TAB_BOUNCES}!A1:I2000"))
@@ -781,6 +787,140 @@ def thread_of(note):
     return m.group(1) if m else None
 
 
+
+REPLY_DAYS = int(os.getenv("REPLY_DAYS", "10"))
+REPLY_SCAN = os.getenv("REPLY_SCAN", "1") == "1"
+AUTO_REPLY_HINTS = ("out of office", "auto-reply", "automatic reply", "autoreply",
+                    "automatic answer", "abwesenheit", "ausência", "ausencia",
+                    "réponse automatique", "risposta automatica", "resposta automática",
+                    "otomatik yanıt", "automatyczna odpowiedź", "automatisch antwoord")
+
+
+def _body_text(msg, limit=1200):
+    """First readable text part of a message, quoted history stripped."""
+    try:
+        if msg.is_multipart():
+            for part in msg.walk():
+                if part.get_content_type() == "text/plain" and not part.get("Content-Disposition"):
+                    raw = part.get_payload(decode=True) or b""
+                    txt = raw.decode(part.get_content_charset() or "utf-8", "replace")
+                    break
+            else:
+                return ""
+        else:
+            raw = msg.get_payload(decode=True) or b""
+            txt = raw.decode(msg.get_content_charset() or "utf-8", "replace")
+    except Exception:
+        return ""
+    cut = re.split(r"\n(?:-{2,}\s*Original Message|On .{0,80} wrote:|From:\s)", txt)[0]
+    return re.sub(r"\s+", " ", cut).strip()[:limit]
+
+
+def imap_recent(mailbox, password, since_days=None, limit=80):
+    """Recent INBOX messages as dicts (from_addr, from_name, subject, date, body, auto)."""
+    out = []
+    if not password:
+        return out
+    since_days = REPLY_DAYS if since_days is None else since_days
+    M = None
+    try:
+        M = imaplib.IMAP4_SSL(IMAP_HOST, timeout=30)
+        M.login(f"{mailbox}@{MAIL_DOMAIN}", password)
+        M.select("INBOX", readonly=True)
+        since = (now_utc() - dt.timedelta(days=since_days)).strftime("%d-%b-%Y")
+        typ, data = M.search(None, f"(SINCE {since})")
+        if typ != "OK" or not data:
+            return out
+        ids = (data[0] or b"").split()[-limit:]
+        for uid in ids:
+            typ, parts = M.fetch(uid, "(RFC822)")
+            if typ != "OK" or not parts or not parts[0]:
+                continue
+            msg = email.message_from_bytes(parts[0][1])
+            name, addr = email.utils.parseaddr(msg.get("From", ""))
+            subj = email.utils.decode_header(msg.get("Subject", "")) if msg.get("Subject") else []
+            subject = "".join(p.decode(c or "utf-8", "replace") if isinstance(p, bytes) else str(p)
+                              for p, c in subj)
+            auto = (msg.get("Auto-Submitted", "") not in ("", "no")
+                    or any(h in subject.lower() for h in AUTO_REPLY_HINTS))
+            out.append({"from_name": name, "from_addr": addr.lower(), "subject": subject.strip(),
+                        "date": msg.get("Date", ""), "body": _body_text(msg), "auto": auto})
+    except Exception as e:
+        print(f"  ! IMAP scan failed for {mailbox}: {e}")
+    finally:
+        if M is not None:
+            try:
+                M.logout()
+            except Exception:
+                pass
+    return out
+
+
+def scan_replies(src, now):
+    """New replies from companies we emailed: log them in Replies and stop their follow-ups."""
+    hist = src.history()[1:]
+    company_of, emailed = {}, set()
+    for r in hist:
+        cell = lambda i: (str(r[i]).strip() if i < len(r) and r[i] is not None else "")
+        email = cell(3).lower()
+        if "@" not in email:
+            continue
+        dom = norm_domain(cell(4)) or norm_domain(email.split("@")[-1])
+        if not dom:
+            continue
+        emailed.add(dom)
+        company_of.setdefault(dom, cell(2))
+    if not emailed:
+        return []
+    seen = set()
+    for r in src.replies_raw()[1:]:
+        if not r or len(r) < 3:
+            continue
+        seen.add((str(r[2]).strip().lower(), str(r[4]).strip().lower()))
+    found = []
+    for mb in ("sales", "export", "info"):
+        for m in imap_recent(mb, password_for(mb)):
+            addr = m["from_addr"]
+            if not addr or "@" not in addr:
+                continue
+            dom = norm_domain(addr.split("@")[-1])
+            if dom == norm_domain(MAIL_DOMAIN) or dom not in emailed:
+                continue
+            key = (addr, m["subject"].lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            found.append({"mailbox": mb, "domain": dom, "company": company_of.get(dom, dom),
+                          "email": addr, "subject": m["subject"], "body": m["body"],
+                          "auto": m["auto"], "date": m["date"]})
+    return found
+
+
+def record_replies(src, found, now):
+    """Append the new replies to the Replies tab and mark their follow-ups stopped."""
+    if not found:
+        return
+    d = now.astimezone(ZoneInfo(USER_TZ))
+    day = d.strftime("%Y-%m-%d")
+    rows = []
+    for f in found:
+        status = "رد تلقائي" if f["auto"] else "رد جديد - محتاج متابعة"
+        note = "auto imap" + (" · auto-reply" if f["auto"] else "")
+        rows.append([day, f["company"], f["email"], f"{f['mailbox']}@", f["subject"], status,
+                     "", note, f["body"], "", d.strftime("%Y-%m-%d %H:%M"), "auto imap"])
+    src.append(TAB_REPLIES, rows)
+    stopped = [f["domain"] for f in found]
+    updates = []
+    for row_no, r in src.followups():
+        if row_no == 1 or not r:
+            continue
+        cell = lambda i: (str(r[i]).strip() if i < len(r) and r[i] is not None else "")
+        if norm_domain(cell(2)) in stopped and not cell(6).lower().startswith("replied"):
+            updates.append((f"{TAB_FOLLOWUPS}!G{row_no}", [["replied - stopped"]]))
+    if updates:
+        src.batch_update(updates)
+
+
 def run(args):
     country_meta = json.loads((DATA / "country_meta.json").read_text())
     lib = Library()
@@ -792,6 +932,14 @@ def run(args):
         src = Sheets(SHEET_ID)
 
     sel = Selector(src, lib, country_meta)
+
+    replies_new = []
+    if args.live and REPLY_SCAN and not args.test_to:
+        try:
+            replies_new = scan_replies(src, now)
+            record_replies(src, replies_new, now)
+        except Exception as e:
+            print(f"  ! reply scan failed: {e}")
 
     runs_per_day = (24 * 60) // RUN_MINUTES
     n_new = max(len(MAILBOXES_NEW), 1)
@@ -807,7 +955,9 @@ def run(args):
     mailbox = MAILBOXES_NEW[new_index % n_new] if not args.test_mailbox else args.test_mailbox
 
     total = src.total_rows()
-    report = {"run_index": run_index, "mailbox": mailbox, "utc": now.isoformat(timespec="seconds"),
+    report = {"new_replies": [{"company": x["company"], "email": x["email"], "mailbox": x["mailbox"],
+                               "subject": x["subject"], "auto": x["auto"]} for x in replies_new],
+              "run_index": run_index, "mailbox": mailbox, "utc": now.isoformat(timespec="seconds"),
               "total_rows": total, "new_slot": is_new_slot, "sent": [], "skipped_windows": 0,
               "daily_plan": {"runs_per_day": runs_per_day, "first_email_slots": new_slots,
                              "per_mailbox_cap": MAX_PER_MAILBOX, "mailboxes_for_new": MAILBOXES_NEW}}
