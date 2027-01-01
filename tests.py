@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline checks: eligibility rules, domain matching, plan math, sheet write shapes."""
-import datetime as dt, json, sys
+import datetime as dt, json, re, sys
 sys.path.insert(0, '.')
 import sender as S
 
@@ -160,6 +160,83 @@ _byc = {c["email"]: c for c in _cands}
 check("follow-up carries the original row number", _byc["info@old.com"]["orig_row"], 2)
 check("follow-up carries the original mailbox", _byc["info@old.com"]["orig_mailbox"], "sales")
 check("no thread id when the row has no mid", _byc["info@old.com"]["thread"], None)
+
+
+# --- wording pools and the same-day rule
+import collections
+import email_render as ER
+import template_i18n as T
+
+check("EN openings pool", len(T.OPENINGS["EN"]), 60)
+check("EN closings pool", len(T.AWAIT["EN"]), 60)
+check("EN intros pool", len(T.INTROS["EN"]), 20)
+check("EN expanding pool", len(T.EXPANDING["EN"]), 20)
+_short = [l for l in T.SUPPORTED if l != "EN"
+          and min(len(T.OPENINGS[l]), len(T.AWAIT[l]), len(T.INTROS[l]), len(T.EXPANDING[l])) < 20]
+check("every other language has 20 per component", _short, [])
+_lab = [l for l in T.SUPPORTED for sec in ("Herbs & Spices", "Seeds", "Herbal Teas (Tea Bag Cut)",
+                                           "Dehydrated Vegetables")
+        if len(T.LABELS[l].get(sec, [])) < 20]
+check("every language has 20 heading phrasings per section", _lab, [])
+_dups = []
+for _l in T.SUPPORTED:
+    for _name, _pool in (("openings", T.OPENINGS[_l]), ("await", T.AWAIT[_l]),
+                         ("intros", T.INTROS[_l]), ("expanding", T.EXPANDING[_l])):
+        if len(set(_pool)) != len(_pool):
+            _dups.append((_l, _name))
+    for _sec, _pool in T.LABELS[_l].items():
+        if len(set(_pool)) != len(_pool):
+            _dups.append((_l, _sec))
+check("no duplicate wording inside any pool", _dups, [])
+
+_pool = ["a", "b", "c", "d"]
+_al = ER.allowed(_pool, "seed1", "opening", "EN")
+check("allowed is deterministic", ER.allowed(_pool, "seed1", "opening", "EN"), _al)
+check("allowed lists every variant when nothing is used", sorted(_al), [0, 1, 2, 3])
+check("allowed drops the previous variant",
+      ER.component_id("EN", 2) in [ER.component_id("EN", i) for i in ER.allowed(_pool, "seed1", "opening", "EN", last="EN-02")],
+      False)
+check("allowed drops variants at the day cap",
+      sorted(ER.component_id("EN", i) for i in ER.allowed(_pool, "seed1", "opening", "EN", usage={"op:EN-01": 6}, cap=6)),
+      ["EN-00", "EN-02", "EN-03"])
+check("openings and closings are counted apart",
+      ER.allowed(_pool, "seed1", "opening", "EN", usage={"aw:EN-01": 6}, cap=6).__len__(), 4)
+check("allowed gives up when every variant is capped",
+      ER.allowed(_pool, "seed1", "opening", "EN", usage={ER.usage_key("op", "EN", k): 6 for k in range(4)}, cap=6),
+      [])
+
+# a full day of English sends: 276 emails, cap 6 per variant, no immediate repeats, all bodies distinct
+tb, ts = set(), set()
+usage, last_o, last_a = {}, None, None
+seen_o, seen_a, repeats, over_cap, failures = [], [], 0, 0, 0
+for k in range(276):
+    seed = f"lead{k}@example.com"
+    r = ER.unique(f"Lead {k}", "importer of spices", seed, "EN", tb, ts,
+                  usage=usage, last_open=last_o, last_await=last_a, cap=6)
+    if r is None:
+        failures += 1
+        continue
+    o, a = r[5], r[6]
+    if o == last_o or a == last_a:
+        repeats += 1
+    usage["op:" + o] = usage.get("op:" + o, 0) + 1
+    usage["aw:" + a] = usage.get("aw:" + a, 0) + 1
+    if usage["op:" + o] > 6 or usage["aw:" + a] > 6:
+        over_cap += 1
+    last_o, last_a = o, a
+    seen_o.append(o)
+    seen_a.append(a)
+check("276 English sends all go out", failures, 0)
+check("no opening/closing repeats back to back", repeats, 0)
+check("no variant used more than 6 times", over_cap, 0)
+check("bodies all distinct", len(tb), 276)
+check("subjects all distinct", len(ts), 276)
+check("openings spread over the whole pool", len(set(seen_o)), 60)
+
+# the recorded code carries the variant ids
+_c = "auto EN-S1/EN-A2/EN-PB1/EN-C1/EN-D5 bh:aaaaaaaa sh:bbbbbbbb op:EN-07 aw:EN-42"
+check("code carries the opening id", re.search(r"op:([A-Z]{2}-\d{2})", _c).group(1), "EN-07")
+check("code carries the closing id", re.search(r"aw:([A-Z]{2}-\d{2})", _c).group(1), "EN-42")
 
 
 print(f"\n{ok} passed, {fail} failed")

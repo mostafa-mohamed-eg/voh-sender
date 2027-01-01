@@ -91,6 +91,7 @@ MAX_WINDOWS = int(os.getenv("MAX_WINDOWS", "8"))
 FU_DAYS = int(os.getenv("FU_DAYS", "7"))
 FU_PER_RUN = int(os.getenv("FU_PER_RUN", "1"))
 FU_MAX = int(os.getenv("FU_MAX", "2"))
+COMPONENT_DAY_CAP = int(os.getenv("COMPONENT_DAY_CAP", "6"))   # each opening/closing variant, per day
 FU_PER_DAY = int(os.getenv("FU_PER_DAY", "96"))
 FU_SLOT_EVERY = int(os.getenv("FU_SLOT_EVERY", "2"))
 FU_FROM_HISTORY = os.getenv("FU_FROM_HISTORY", "1") == "1"
@@ -1065,7 +1066,9 @@ def run(args):
     mailbox = MAILBOXES_NEW[new_index % n_new] if not args.test_mailbox else args.test_mailbox
 
     taken_bodies, taken_subjects = set(), set()
+    usage, last_open, last_await = {}, None, None
     if ER is not None and EMAIL_TEMPLATE:
+        _today = now.astimezone(ZoneInfo(USER_TZ)).date().isoformat()
         for _r in src.history()[1:]:
             _note = str(_r[9]) if len(_r) > 9 and _r[9] else ""
             _b = re.search(r"bh:([0-9a-f]{8})", _note)
@@ -1074,6 +1077,19 @@ def run(args):
                 taken_bodies.add(_b.group(1))
             if _s:
                 taken_subjects.add(_s.group(1))
+            _o = re.search(r"op:([A-Z]{2}-\d{2})", _note)
+            _a = re.search(r"aw:([A-Z]{2}-\d{2})", _note)
+            if _o:
+                last_open = _o.group(1)
+            if _a:
+                last_await = _a.group(1)
+            if _sheet_date(_r[0] if _r else "") == _today:
+                if _o:
+                    _k = "op:" + _o.group(1)
+                    usage[_k] = usage.get(_k, 0) + 1
+                if _a:
+                    _k = "aw:" + _a.group(1)
+                    usage[_k] = usage.get(_k, 0) + 1
 
     total = src.total_rows()
     report = {"new_replies": [{"company": x["company"], "email": x["email"], "mailbox": x["mailbox"],
@@ -1209,12 +1225,18 @@ def run(args):
             mail = lib.build_first(lang, s["company"], seed, addr)
             if ER is not None and EMAIL_TEMPLATE:
                 uniq = ER.unique(s["company"], s.get("details", ""), seed, lang,
-                                 taken_bodies, taken_subjects, base_subject=mail["subject"])
+                                 taken_bodies, taken_subjects, base_subject=mail["subject"],
+                                 usage=usage, last_open=last_open, last_await=last_await,
+                                 cap=COMPONENT_DAY_CAP)
                 if uniq is None:
                     outputs.append({**s, "skipped": "no fully distinct body/subject left"})
                     continue
                 mail["body"], mail["subject"] = uniq[0], uniq[1]
-                mail["code"] = mail["code"] + " bh:" + uniq[2] + " sh:" + uniq[3]
+                mail["code"] = (mail["code"] + " bh:" + uniq[2] + " sh:" + uniq[3]
+                                + " op:" + uniq[5] + " aw:" + uniq[6])
+                usage["op:" + uniq[5]] = usage.get("op:" + uniq[5], 0) + 1
+                usage["aw:" + uniq[6]] = usage.get("aw:" + uniq[6], 0) + 1
+                last_open, last_await = uniq[5], uniq[6]
         else:
             mail = lib.build_reminder(lang, s["company"], seed, addr, which=s["which"])
             if s.get("source") == "history":

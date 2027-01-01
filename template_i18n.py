@@ -519,3 +519,32 @@ SUBJECTS = {
 }
 
 SUPPORTED = sorted(GREETING)
+
+# --------------------------------------------------------------------------- pools
+# The wording pools live in data/pools/<LANG>.json so they can grow without touching
+# this file. Each file holds: openings, intros, expanding, await, labels{section: [...]}.
+def _load_pools():
+    import json
+    from pathlib import Path
+    folder = Path(__file__).parent / "data" / "pools"
+    if not folder.is_dir():
+        return
+    for f in sorted(folder.glob("*.json")):
+        lang = f.stem.upper()
+        if lang not in GREETING:
+            continue
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if d.get("openings"):
+            OPENINGS[lang] = list(d["openings"])
+        if d.get("intros"):
+            INTROS[lang] = list(d["intros"])
+        if d.get("expanding"):
+            EXPANDING[lang] = list(d["expanding"])
+        if d.get("await"):
+            AWAIT[lang] = list(d["await"])
+        for section, labels in (d.get("labels") or {}).items():
+            if labels:
+                LABELS.setdefault(lang, {})[section] = list(labels)
+
+
+_load_pools()

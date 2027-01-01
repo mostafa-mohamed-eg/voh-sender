@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Renders the outreach email as light, email-safe HTML plus a plain-text alternative."""
 
+import hashlib
 import html
 
 import email_template as E
@@ -94,10 +95,56 @@ def subject_for(company, seed, lang, salt, base_subject=None):
     return pool[idx]
 
 
-def unique(company, details, seed, lang, taken_bodies, taken_subjects, base_subject=None, tries=80):
-    """A fully distinct (body, subject). Returns None when it cannot make one - the caller must not send."""
+def component_id(lang, idx):
+    """Stable name for one wording variant, e.g. EN-07. Recorded in Send History."""
+    return f"{lang}-{idx:02d}"
+
+
+def usage_key(kind, lang, idx):
+    """Counter key for one variant of one component: openings and closings are counted apart."""
+    return f"{kind}:{component_id(lang, idx)}"
+
+
+def allowed(pool, seed, key, lang, usage=None, last=None, cap=None, kind="op"):
+    """Indices this email may use: never the previous one, never one already at the day's cap.
+
+    The list is rotated by the seed so different companies start at different variants.
+    """
+    usage = usage or {}
+    out = []
+    for idx in range(len(pool)):
+        cid = component_id(lang, idx)
+        if last and cid == last:
+            continue
+        if cap and usage.get(usage_key(kind, lang, idx), 0) >= cap:
+            continue
+        out.append(idx)
+    if out:
+        k = int(hashlib.sha256(f"{seed}|{key}".encode()).hexdigest()[:8], 16) % len(out)
+        out = out[k:] + out[:k]
+    return out
+
+
+def unique(company, details, seed, lang, taken_bodies, taken_subjects, base_subject=None, tries=80,
+           usage=None, last_open=None, last_await=None, cap=None):
+    """A fully distinct (body, subject). Returns None when it cannot make one - the caller must not send.
+
+    The opening and closing lines come only from the variants this email is allowed to use
+    (no immediate repeat, at most `cap` times a day), and the salt walks through them while the
+    body and subject are made unique as before.
+    """
+    openings = E.T.OPENINGS.get(lang) or E.T.OPENINGS["EN"]
+    awaits = E.T.AWAIT.get(lang) or E.T.AWAIT["EN"]
+    op_ok = allowed(openings, seed, "opening", lang, usage, last_open, cap, kind="op")
+    aw_ok = allowed(awaits, seed, "await", lang, usage, last_await, cap, kind="aw")
+    if not op_ok or not aw_ok:
+        return None
     for salt in range(tries):
+        op_idx = op_ok[salt % len(op_ok)]
+        aw_idx = aw_ok[(salt * 7 + 3) % len(aw_ok)]
         m = E.model(company, details, seed, lang, salt=salt)
+        m["opening"] = openings[op_idx]
+        m["await"] = awaits[aw_idx]
         text = render_text(m)
         subj = subject_for(company, seed, lang, salt, base_subject)
         bh, sh = _hash(text), _hash(subj)
@@ -105,5 +152,18 @@ def unique(company, details, seed, lang, taken_bodies, taken_subjects, base_subj
             continue
         taken_bodies.add(bh)
         taken_subjects.add(sh)
-        return text, subj, bh, sh, m
+        return text, subj, bh, sh, m, component_id(lang, op_idx), component_id(lang, aw_idx)
+    return None
+    for salt in range(tries):
+        m = E.model(company, details, seed, lang, salt=salt)
+        m["opening"] = openings[op_idx]
+        m["await"] = awaits[aw_idx]
+        text = render_text(m)
+        subj = subject_for(company, seed, lang, salt, base_subject)
+        bh, sh = _hash(text), _hash(subj)
+        if bh in taken_bodies or sh in taken_subjects:
+            continue
+        taken_bodies.add(bh)
+        taken_subjects.add(sh)
+        return text, subj, bh, sh, m, op_id, aw_id
     return None
