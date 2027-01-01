@@ -49,6 +49,14 @@ except Exception as _hg_err:            # never let a missing calendar stop the 
     HG = None
     print(f"  ! holiday gate unavailable: {_hg_err}")
 
+try:
+    import email_render as ER           # the owner's own template, nine languages, uniqueness check
+except Exception as _er_err:
+    ER = None
+    print(f"  ! email template unavailable: {_er_err}")
+
+EMAIL_TEMPLATE = os.getenv("EMAIL_TEMPLATE", "1") == "1"
+
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
 
@@ -1011,6 +1019,17 @@ def run(args):
     new_index = run_index
     mailbox = MAILBOXES_NEW[new_index % n_new] if not args.test_mailbox else args.test_mailbox
 
+    taken_bodies, taken_subjects = set(), set()
+    if ER is not None and EMAIL_TEMPLATE:
+        for _r in src.history()[1:]:
+            _note = str(_r[9]) if len(_r) > 9 and _r[9] else ""
+            _b = re.search(r"bh:([0-9a-f]{8})", _note)
+            _s = re.search(r"sh:([0-9a-f]{8})", _note)
+            if _b:
+                taken_bodies.add(_b.group(1))
+            if _s:
+                taken_subjects.add(_s.group(1))
+
     total = src.total_rows()
     report = {"new_replies": [{"company": x["company"], "email": x["email"], "mailbox": x["mailbox"],
                                "subject": x["subject"], "auto": x["auto"]} for x in replies_new],
@@ -1128,7 +1147,8 @@ def run(args):
         used_domains.add(dom)
         sends.append({"kind": "first", "row": row_no, "company": str(r[0]).strip(),
                       "email": str(r[2]).strip(), "site": str(r[3]).strip(),
-                      "country": str(r[1]).strip(), "mailbox": slots[len(firsts)]})
+                      "country": str(r[1]).strip(), "mailbox": slots[len(firsts)],
+                      "details": str(r[4]).strip() if len(r) > 4 and r[4] else ""})
 
     if not sends:
         print(json.dumps({**report, "status": "nothing to send this run"}, ensure_ascii=False, indent=1))
@@ -1142,6 +1162,14 @@ def run(args):
         seed = s["email"].lower()
         if s["kind"] == "first":
             mail = lib.build_first(lang, s["company"], seed, addr)
+            if ER is not None and EMAIL_TEMPLATE:
+                uniq = ER.unique(s["company"], s.get("details", ""), seed, lang,
+                                 taken_bodies, taken_subjects, base_subject=mail["subject"])
+                if uniq is None:
+                    outputs.append({**s, "skipped": "no fully distinct body/subject left"})
+                    continue
+                mail["body"], mail["subject"] = uniq[0], uniq[1]
+                mail["code"] = mail["code"] + " bh:" + uniq[2] + " sh:" + uniq[3]
         else:
             mail = lib.build_reminder(lang, s["company"], seed, addr, which=s["which"])
             if s.get("source") == "history":
