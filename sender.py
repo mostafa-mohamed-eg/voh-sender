@@ -708,6 +708,48 @@ def imap_has_reply(mailbox, password, domain, since_days=45):
         return None
 
 
+def imap_find_message_id(mailbox, password, to_addr, since_days=180):
+    """Message-ID of the newest message we sent to this address, read from that mailbox's Sent folder.
+
+    Used to put a follow-up back inside the original thread when the Send History row
+    predates the mid: recording.
+    """
+    if not password or not to_addr:
+        return None
+    M = None
+    try:
+        M = imaplib.IMAP4_SSL(IMAP_HOST, timeout=30)
+        M.login(f"{mailbox}@{MAIL_DOMAIN}", password)
+        typ, data = M.list()
+        folder = sent_folder_from_list(data if typ == "OK" else [])
+        typ, _ = M.select(folder, readonly=True)
+        if typ != "OK":
+            return None
+        since = (now_utc() - dt.timedelta(days=since_days)).strftime("%d-%b-%Y")
+        typ, found = M.search(None, f'(TO "{to_addr}" SINCE {since})')
+        if typ != "OK" or not found or not found[0].strip():
+            return None
+        for num in reversed(found[0].split()[-6:]):
+            typ, msg = M.fetch(num, "(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])")
+            if typ != "OK":
+                continue
+            for part in msg or []:
+                if isinstance(part, tuple) and part[1]:
+                    mm = re.search(rb"Message-ID:\s*<([^>]+)>", part[1], re.I)
+                    if mm:
+                        return mm.group(1).decode("utf-8", "replace").strip()
+        return None
+    except Exception as e:
+        print(f"  ! Message-ID lookup failed for {to_addr}: {e}")
+        return None
+    finally:
+        if M is not None:
+            try:
+                M.logout()
+            except Exception:
+                pass
+
+
 # --------------------------------------------------------------------------- main cycle
 
 
@@ -783,7 +825,7 @@ def history_candidates(src, sel, now):
     today = now.astimezone(ZoneInfo(USER_TZ)).date()
     per_dom = {}
     sent_today = 0
-    for r in rows[1:]:
+    for ri, r in enumerate(rows[1:], start=2):
         cell = lambda i: (str(r[i]).strip() if i < len(r) and r[i] is not None else "")
         email = cell(3).lower()
         if not email or "@" not in email:
@@ -795,7 +837,8 @@ def history_candidates(src, sel, now):
         e = per_dom.setdefault(dom, {"first": None, "fus": [], "emails": set()})
         e["emails"].add(email)
         rec = {"date": cell(0), "time": cell(1), "company": cell(2), "email": email,
-               "country": cell(5), "code": cell(9)}
+               "country": cell(5), "code": cell(9), "row": ri,
+               "mailbox": cell(6).split("@")[0].lower()}
         if "follow" in typ.lower():
             e["fus"].append(rec)
         elif e["first"] is None or (rec["date"] and rec["date"] < e["first"]["date"]):
@@ -833,6 +876,8 @@ def history_candidates(src, sel, now):
                     "company": e["first"]["company"], "email": e["first"]["email"],
                     "domain": dom, "country": e["first"]["country"],
                     "code": e["first"]["code"], "source": "history",
+                    "orig_row": (e["fus"][-1] if e["fus"] else e["first"])["row"],
+                    "orig_mailbox": (e["fus"][-1] if e["fus"] else e["first"])["mailbox"],
                     "thread": thread_of(e["fus"][-1]["code"]) if e["fus"] else thread_of(e["first"]["code"])})
     return out, sent_today
 
@@ -1176,6 +1221,20 @@ def run(args):
                 original = lib.build_first(lang, s["company"], seed, addr)["subject"]
                 mail["subject"] = f"Re: {original}"
 
+        if s["kind"] == "followup" and not s.get("thread") and s.get("orig_mailbox"):
+            omb = s["orig_mailbox"]
+            recovered = imap_find_message_id(omb, password_for(omb), s["email"])
+            if recovered:
+                s["thread"] = recovered
+                print(f"  thread recovered for {s['email']} from {omb}@{MAIL_DOMAIN}")
+                if args.live and s.get("orig_row"):
+                    try:
+                        record_mid(src, s["orig_row"], recovered)
+                    except Exception as e:
+                        print(f"  ! could not record recovered Message-ID: {e}")
+            else:
+                print(f"  ! no Message-ID found for {s['email']}; sending without In-Reply-To")
+
         if s["kind"] == "followup" and s.get("source") != "history":
             reply = imap_has_reply(mb, password_for(mb), s["domain"])
             if reply is not False:  # None = could not check -> do not send
@@ -1243,6 +1302,17 @@ def send_note(smtp_resp, sent_copy, mid=""):
     if mid:
         parts.append(f"mid:{mid}")
     return " · ".join(parts)
+
+
+def record_mid(src, row, mid):
+    """Write the original Message-ID into a Send History row so later follow-ups thread to it."""
+    cur = src._get(f"{TAB_HISTORY}!J{row}")
+    note = (str(cur[0][0]).strip() if cur and cur[0] and cur[0][0] is not None else "")
+    if "mid:" in note:
+        return False
+    new = (note + " · " if note else "") + f"mid:<{mid}>"
+    src.batch_update([(f"{TAB_HISTORY}!J{row}", [[new]])])
+    return True
 
 
 def record_failure(src, s, mailbox, now, err):

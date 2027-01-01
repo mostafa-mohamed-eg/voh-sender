@@ -122,5 +122,45 @@ check("note flags failed copy", S.send_note("DATA 250 Ok: queued as ABC", {"ok":
 check("note without queue id", S.send_note("MAIL 250 ok | RCPT 250 ok | DATA 250 Ok: message accepted", None), "server:DATA 250 Ok: message accepted")
 check("note with no response", S.send_note("", None), "accepted")
 
+# --- follow-up threading (In-Reply-To / References)
+check("thread_of reads the recorded mid",
+      S.thread_of("server:DATA 250 ok · copy:INBOX.Sent · mid:<abc.1@virginoneherbs.com>"),
+      "abc.1@virginoneherbs.com")
+check("thread_of is None without a mid", S.thread_of("server:DATA 250 ok"), None)
+
+_mid, _raw, _ = S.smtp_send("info", "", "buyer@example.com", "Re: Herbs", "body", "sig",
+                            "<div>sig</div>", "Buyer Co", dry=True,
+                            in_reply_to="orig.9@virginoneherbs.com")
+check("follow-up sets In-Reply-To", b"In-Reply-To: <orig.9@virginoneherbs.com>" in _raw, True)
+check("follow-up sets References", b"References: <orig.9@virginoneherbs.com>" in _raw, True)
+_mid2, _raw2, _ = S.smtp_send("info", "", "buyer@example.com", "Herbs", "body", "sig",
+                              "<div>sig</div>", "Buyer Co", dry=True)
+check("first email has no In-Reply-To", b"In-Reply-To:" in _raw2, False)
+check("first email has no References", b"References:" in _raw2, False)
+
+
+class FakeHist(FakeSrc):
+    def __init__(self, rows):
+        super().__init__()
+        self.rows = rows
+    def history(self): return self.rows
+    def replies(self): return (set(), set())
+    def bounces(self): return (set(), set())
+
+
+HDR = ["Date", "Time", "Company", "Email", "Domain", "Country", "From", "Type", "Status", "Note"]
+_hrows = [HDR,
+          ["2026-12-17", "10:00", "Old Co", "info@old.com", "old.com", "Germany",
+           "sales@virginoneherbs.com", "Send", "Sent", "server:x · copy:INBOX.Sent"],
+          ["2026-12-31", "20:00", "New Co", "info@new.com", "new.com", "Germany",
+           "export@virginoneherbs.com", "Send", "Sent", "server:x · mid:<abc@virginoneherbs.com>"]]
+_now = dt.datetime(2027, 1, 5, 10, 0, tzinfo=dt.timezone.utc)
+_cands, _n = S.history_candidates(FakeHist(_hrows), sel, _now)
+_byc = {c["email"]: c for c in _cands}
+check("follow-up carries the original row number", _byc["info@old.com"]["orig_row"], 2)
+check("follow-up carries the original mailbox", _byc["info@old.com"]["orig_mailbox"], "sales")
+check("no thread id when the row has no mid", _byc["info@old.com"]["thread"], None)
+
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
