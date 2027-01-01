@@ -140,13 +140,22 @@ def history_map(history_rows):
             sent = dt.date.fromisoformat(day) if day else None
         except Exception:
             sent = None
+        sent_dt = None
+        try:
+            hh, mm = (cell(1).split(":") + ["0"])[:2]
+            if sent:
+                sent_dt = dt.datetime.combine(sent, dt.time(int(hh), int(mm)),
+                                              tzinfo=ZoneInfo(S.USER_TZ))
+        except Exception:
+            sent_dt = None
         mid = S.thread_of(cell(9))
         prev = out.get(dom)
         if prev and prev["sent"] and sent and prev["sent"] > sent:
             continue
         out[dom] = {"company": cell(2) or (prev or {}).get("company", dom), "country": cell(5),
                     "mailbox": cell(6).split("@")[0].lower() or "export",
-                    "mid": mid or (prev or {}).get("mid"), "sent": sent}
+                    "mid": mid or (prev or {}).get("mid"), "sent": sent,
+                    "sent_dt": sent_dt or (prev or {}).get("sent_dt")}
     return out
 
 
@@ -194,8 +203,11 @@ def plan(hist, msgs, rows, now, cap_counts, dnc, blocked):
         h = hist.get(dom)
         if not h:
             continue
-        if h["sent"] and m["date"].astimezone(ZoneInfo(S.USER_TZ)).date() < h["sent"]:
+        local_dt = m["date"].astimezone(ZoneInfo(S.USER_TZ))
+        if h["sent"] and local_dt.date() < h["sent"]:
             continue                                  # arrived before we wrote to them
+        if h.get("sent_dt") and local_dt <= h["sent_dt"]:
+            continue                                  # our reply is the last message: closed thread
         if any(k in m["from_addr"] for k in NO_REPLY):
             continue                                  # replying there reaches nobody
         key = m["message_id"] or f'{m["from_addr"]}|{m["subject"]}|{m["date"].date()}'
@@ -445,6 +457,12 @@ def selftest():
     # 8. a reply that predates our email is ignored
     old = dict(auto, date=dt.datetime(2026, 12, 20, 9, 0, tzinfo=dt.timezone.utc))
     new, upd, sends = plan(hist, [old], [], now, {}, set(), set())
+    assert new == [], new
+
+    # 9. when our own message is the last one in the thread, the auto-reply is stale
+    closed = dict(hist, **{"burlapandbarrel.com": dict(hist["burlapandbarrel.com"],
+                    sent_dt=dt.datetime(2027, 1, 1, 13, 0, tzinfo=dt.timezone.utc))})
+    new, upd, sends = plan(closed, [auto], [], same_day, {}, set(), set())
     assert new == [], new
 
     print("selftest OK")
