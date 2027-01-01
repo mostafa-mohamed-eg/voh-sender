@@ -1,0 +1,67 @@
+name: autoreply
+
+# Same-thread follow-up queue for companies that answered with an automatic
+# reply / out-of-office message (rule set by Darsh, Jan 1 2027: follow up on
+# the third day unless a real reply arrives first).
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run or live"
+        default: "dry-run"
+        type: choice
+        options: [dry-run, live]
+
+concurrency:
+  group: voh-autoreply
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Sign in to Google Cloud (Workload Identity Federation, no key file)
+        uses: google-github-actions/auth@v2
+        with:
+          project_id: voh-sender
+          workload_identity_provider: projects/798139058428/locations/global/workloadIdentityPools/github/providers/github
+          service_account: voh-sender@voh-sender.iam.gserviceaccount.com
+
+      - name: Run the auto-reply queue
+        env:
+          PASS_SALES: ${{ secrets.PASS_SALES }}
+          PASS_EXPORT: ${{ secrets.PASS_EXPORT }}
+          PASS_INFO: ${{ secrets.PASS_INFO }}
+          AR_LIVE: ${{ vars.AR_LIVE }}
+          AR_DUE_DAYS: "2"
+          AR_HOUR: "9"
+          AR_SCAN_DAYS: "14"
+          AR_SINCE: "2027-01-01"
+          AR_MAX_PER_RUN: "1"
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" = "live" ]; then
+            echo "LIVE dispatch"
+            python autoreply.py --live
+          elif [ "$AR_LIVE" = "1" ]; then
+            python autoreply.py --live
+          else
+            echo "AR_LIVE is not 1 - dry run, nothing is sent"
+            python autoreply.py --dry-run
+          fi
