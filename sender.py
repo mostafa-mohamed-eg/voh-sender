@@ -43,6 +43,12 @@ try:
 except ImportError:  # pragma: no cover
     ZoneInfo = None
 
+try:
+    import holidays_gate as HG          # public-holiday gate (rule: skip a country on its holidays)
+except Exception as _hg_err:            # never let a missing calendar stop the sender
+    HG = None
+    print(f"  ! holiday gate unavailable: {_hg_err}")
+
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
 
@@ -813,6 +819,8 @@ def history_candidates(src, sel, now):
             continue
         if HONOR_LOCAL_HOURS and not sel.in_window(e["first"]["country"], now):
             continue
+        if HG is not None and HG.HOLIDAY_GATE and HG.is_holiday(e["first"]["country"], now):
+            continue
         out.append({"kind": "followup", "row": None, "which": len(e["fus"]) + 1,
                     "company": e["first"]["company"], "email": e["first"]["email"],
                     "domain": dom, "country": e["first"]["country"],
@@ -1036,6 +1044,10 @@ def run(args):
                 continue
             for row_no, r in rows:
                 if sel.reason(r) is not None:
+                    continue
+                if HG is not None and HG.HOLIDAY_GATE and HG.is_holiday(
+                        str(r[1]) if len(r) > 1 else "", now):
+                    report["skipped_holiday"] = report.get("skipped_holiday", 0) + 1
                     continue
                 if HONOR_LOCAL_HOURS and not args.ignore_hours and not sel.in_window(str(r[1]) if len(r) > 1 else "", now):
                     continue
