@@ -82,8 +82,10 @@ def inbox_messages(mailbox, password, days, wanted_domains):
         typ, data = M.search(None, f"(SINCE {since})")
         if typ != "OK" or not data:
             return out
-        for uid in (data[0] or b"").split():
-            typ, parts = M.fetch(uid, "(RFC822)")
+        for uid in (data[0] or b"").split()[-400:]:
+            typ, parts = M.fetch(uid, "(BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE MESSAGE-ID "
+                                       "IN-REPLY-TO AUTO-SUBMITTED PRECEDENCE X-AUTOREPLY "
+                                       "X-AUTORESPOND)])")
             if typ != "OK" or not parts or not parts[0]:
                 continue
             msg = email.message_from_bytes(parts[0][1])
@@ -108,7 +110,6 @@ def inbox_messages(mailbox, password, days, wanted_domains):
                 "in_reply_to": (msg.get("In-Reply-To", "") or "").strip().strip("<>"),
                 "date": _parse_date(msg.get("Date", "")),
                 "auto": is_auto(msg, subject),
-                "body": S._body_text(msg, 400),
             })
     except Exception as e:
         print(f"  ! IMAP scan failed for {mailbox}: {e}")
