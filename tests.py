@@ -239,5 +239,29 @@ check("code carries the opening id", re.search(r"op:([A-Z]{2}-\d{2})", _c).group
 check("code carries the closing id", re.search(r"aw:([A-Z]{2}-\d{2})", _c).group(1), "EN-42")
 
 
+# --- duplicate-run guard
+_now2 = dt.datetime(2027, 1, 2, 0, 55, tzinfo=dt.timezone.utc)
+check("no history means no block", S.duplicate_run(None, _now2), False)
+check("a send one minute ago blocks the run",
+      S.duplicate_run(dt.datetime(2027, 1, 2, 2, 54, tzinfo=dt.timezone(dt.timedelta(hours=2))), _now2), True)
+check("a send three minutes ago does not block",
+      S.duplicate_run(dt.datetime(2027, 1, 2, 2, 52, tzinfo=dt.timezone(dt.timedelta(hours=2))), _now2), False)
+check("exactly at the window edge does not block",
+      S.duplicate_run(dt.datetime(2027, 1, 2, 2, 53, tzinfo=dt.timezone(dt.timedelta(hours=2))), _now2), False)
+check("a future stamp does not block",
+      S.duplicate_run(dt.datetime(2027, 1, 2, 3, 10, tzinfo=dt.timezone(dt.timedelta(hours=2))), _now2), False)
+
+_hist = [HDR,
+         ["2027-01-02", "00:47", "A", "a@a.com", "a.com", "Egypt", "sales@virginoneherbs.com", "Send", "Sent", ""],
+         ["2027-01-02", "00:52", "B", "b@b.com", "b.com", "Egypt", "export@virginoneherbs.com", "Send", "Sent", ""],
+         ["", "", "", "", "", "", "", "", "", ""]]
+_last = S.last_send_at(FakeHist(_hist))
+check("last send time is the newest row", _last.strftime("%H:%M"), "00:52")
+check("duplicate guard uses that row",
+      S.duplicate_run(_last, dt.datetime(2027, 1, 2, 0, 53, 30, tzinfo=dt.timezone(dt.timedelta(hours=2)))), True)
+check("five minutes later it sends again",
+      S.duplicate_run(_last, dt.datetime(2027, 1, 2, 0, 57, 30, tzinfo=dt.timezone(dt.timedelta(hours=2)))), False)
+
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

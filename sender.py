@@ -91,7 +91,8 @@ MAX_WINDOWS = int(os.getenv("MAX_WINDOWS", "8"))
 FU_DAYS = int(os.getenv("FU_DAYS", "7"))
 FU_PER_RUN = int(os.getenv("FU_PER_RUN", "1"))
 FU_MAX = int(os.getenv("FU_MAX", "2"))
-COMPONENT_DAY_CAP = int(os.getenv("COMPONENT_DAY_CAP", "6"))   # each opening/closing variant, per day
+COMPONENT_DAY_CAP = int(os.getenv("COMPONENT_DAY_CAP", "6"))
+DUPLICATE_RUN_MINUTES = float(os.getenv("DUPLICATE_RUN_MINUTES", "2"))   # skip a run that starts this soon after a send   # each opening/closing variant, per day
 FU_PER_DAY = int(os.getenv("FU_PER_DAY", "96"))
 FU_SLOT_EVERY = int(os.getenv("FU_SLOT_EVERY", "2"))
 FU_FROM_HISTORY = os.getenv("FU_FROM_HISTORY", "1") == "1"
@@ -1037,6 +1038,36 @@ def record_replies(src, found, now):
         src.batch_update(updates)
 
 
+def last_send_at(src):
+    """When the newest Send History row went out, in the user's timezone (or None)."""
+    last = None
+    tz = ZoneInfo(USER_TZ)
+    for r in src.history()[1:]:
+        if not r or not r[0]:
+            continue
+        day = _sheet_date(r[0])
+        stamp = str(r[1]).strip() if len(r) > 1 and r[1] is not None else ""
+        if not day or not re.match(r"^\d{1,2}:\d{2}", stamp):
+            continue
+        hh, mm = stamp.split(":")[:2]
+        try:
+            when = dt.datetime.fromisoformat(f"{day}T{int(hh):02d}:{int(mm):02d}:00").replace(tzinfo=tz)
+        except Exception:
+            continue
+        if last is None or when > last:
+            last = when
+    return last
+
+
+def duplicate_run(last_send, now, minutes=None):
+    """True when another run already sent inside the guard window, so this one must not send."""
+    if last_send is None:
+        return False
+    window = DUPLICATE_RUN_MINUTES if minutes is None else minutes
+    gap = (now.astimezone(ZoneInfo(USER_TZ)) - last_send).total_seconds() / 60.0
+    return 0 <= gap < window
+
+
 def run(args):
     country_meta = json.loads((DATA / "country_meta.json").read_text())
     lib = Library()
@@ -1098,6 +1129,22 @@ def run(args):
               "total_rows": total, "new_slot": is_new_slot, "sent": [], "skipped_windows": 0,
               "daily_plan": {"runs_per_day": runs_per_day, "first_email_slots": new_slots,
                              "per_mailbox_cap": MAX_PER_MAILBOX, "mailboxes_for_new": MAILBOXES_NEW}}
+
+    # a second dispatch inside the guard window must not send again (rotation stays one email per cycle)
+    if args.live and not args.test_to:
+        try:
+            _last = last_send_at(src)
+        except Exception as e:
+            _last = None
+            print(f"  ! could not read the last send time: {e}")
+        if duplicate_run(_last, now):
+            gap = (now.astimezone(ZoneInfo(USER_TZ)) - _last).total_seconds() / 60.0
+            print(json.dumps({**report, "status": "skipped: duplicate run",
+                              "last_send": _last.isoformat(timespec="minutes"),
+                              "gap_minutes": round(gap, 2),
+                              "guard_minutes": DUPLICATE_RUN_MINUTES},
+                             ensure_ascii=False, indent=1))
+            return 0
 
     # reply scan runs every REPLY_EVERY_HOURS, not every cycle
     scan_every = max(1, int(round(REPLY_EVERY_HOURS * 60 / RUN_MINUTES)))
