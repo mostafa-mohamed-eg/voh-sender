@@ -905,6 +905,15 @@ def imap_recent(mailbox, password, since_days=None, limit=80):
     return out
 
 
+def _msg_day(value):
+    """YYYY-MM-DD of a Date header, or "" when it cannot be read."""
+    try:
+        d = email.utils.parsedate_to_datetime(value or "")
+        return d.strftime("%Y-%m-%d")
+    except Exception:
+        return ""
+
+
 def scan_replies(src, now):
     """New replies from companies we emailed: log them in Replies and stop their follow-ups."""
     hist = src.history()[1:]
@@ -921,11 +930,14 @@ def scan_replies(src, now):
         company_of.setdefault(dom, cell(2))
     if not emailed:
         return []
-    seen = set()
+    seen = {}
     for r in src.replies_raw()[1:]:
         if not r or len(r) < 3:
             continue
-        seen.add((str(r[2]).strip().lower(), str(r[4]).strip().lower()))
+        key = (str(r[2]).strip().lower(), str(r[4]).strip().lower())
+        day = _msg_day(str(r[0]).strip()) if r[0] else ""
+        if day > seen.get(key, ""):
+            seen[key] = day
     found = []
     for mb in ("sales", "export", "info"):
         for m in imap_recent(mb, password_for(mb)):
@@ -936,9 +948,10 @@ def scan_replies(src, now):
             if dom == norm_domain(MAIL_DOMAIN) or dom not in emailed:
                 continue
             key = (addr, m["subject"].lower())
-            if key in seen:
+            day = _msg_day(m.get("date"))
+            if key in seen and (not day or day <= seen[key]):
                 continue
-            seen.add(key)
+            seen[key] = day or seen.get(key, "")
             found.append({"mailbox": mb, "domain": dom, "company": company_of.get(dom, dom),
                           "email": addr, "subject": m["subject"], "body": m["body"],
                           "auto": m["auto"], "date": m["date"]})
@@ -1060,6 +1073,8 @@ def run(args):
     report["candidates"] = [(c[0], str(c[1][0])[:40], str(c[1][1])) for c in candidates[:10]]
 
     # ---- follow-ups due (only rows this script created: Source == auto)
+    # a thread where the company already answered is closed: no further follow-up
+    reply_doms, _reply_addrs = src.replies()
     due = []
     for row_no, r in src.followups():
         if row_no == 1 or not r:
@@ -1085,9 +1100,10 @@ def run(args):
                     which = 2
             except ValueError:
                 pass
-        if which:
+        dom = norm_domain(cell(2))
+        if which and dom not in reply_doms:
             due.append({"row": row_no, "company": cell(0), "email": cell(1),
-                        "domain": norm_domain(cell(2)), "which": which})
+                        "domain": dom, "which": which})
     report["followups_due"] = due[:5]
 
     sends = []
